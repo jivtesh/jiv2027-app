@@ -540,7 +540,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
   <div class="rowi only-claude"><span>Go back<br><em>A copy from the first open of each day is kept for two weeks.</em></span><div><button type="button" class="btn" id="rbShow">Show the days</button></div></div>
   <div class="rowi" id="rbRow" hidden><div class="chips" id="rbList"></div></div>
   <div class="rowi"><span>Treat for a full house</span><div><input class="fld" type="text" id="treat" maxlength="60" aria-label="Treat for a full house"></div></div>
-  <div class="rowi"><span>How this works<br><em>Version 2.1</em></span><div><button type="button" class="btn pri" id="openGuide">Open the guide</button><button type="button" class="btn" id="copyAll">Copy all data</button></div></div>
+  <div class="rowi"><span>How this works<br><em>Version 2.1.1</em></span><div><button type="button" class="btn pri" id="openGuide">Open the guide</button><button type="button" class="btn" id="copyAll">Copy all data</button></div></div>
  </div>
  <textarea id="plain" rows="8" hidden readonly aria-label="Text to copy" style="width:100%;margin-top:12px"></textarea>
  <h3 style="margin-top:22px">Your four tables</h3>
@@ -854,6 +854,23 @@ const GF={
  categories:["id","name","choices","status","added"],
  sorted:["item_id","item","category","choice","from"]
 };
+/* what each list held in version 2.0. A device that last saved with 2.0 holds no more than this */
+const GF20={
+ rooms:["id","name"],
+ quests:["id","title","room","times_per_week","status","minutes","from","added","minutes_from"],
+ todos:["id","title","room","status","done_on","minutes","wish","from","added","minutes_from","when"],
+ challenges:["id","title","in_the_way","small_step","step_minutes","step_from","status","added"],
+ ideas:["id","idea","room","added","status"],
+ log:["date","time","item_id","item","action"],
+ checkins:["date","energy","minutes","offered","offered_ids"],
+ surprises:["surprise"],
+ settings:["key","value"],
+ people:["name","room"],
+ weekly:["week","item_id","item","choice"]
+};
+const GFS=JSON.stringify(GF);
+/* rows in these lists never go away. A row that is missing here is a row this device never saw */
+const GSTAY=["quests","todos","challenges","availability","categories"];
 /* columns a file only gets once a row uses them */
 const GOPT={quests:["minutes_from","when","slot_start"],todos:["minutes_from","when","slot_start","next_step","notes","energy","next_minutes","avoiding","friction","slot_maybe"],checkins:["offered_ids"],ideas:["status"],availability:["maybe_minutes"]};
 const GN=Object.keys(GF);
@@ -952,6 +969,27 @@ function ghTables(B){
  return T;
 }
 
+/* A column this device did not hold when it last saved cannot have been changed here.
+   So for such a column the file's own value stays. Without this, a new version reads
+   "I never knew this column" as "Jiv emptied it" (this happened once, on 11 Dec 2026).
+   Answers true when it had to put a value back. */
+function ghKnown(B,L){
+ const had=GH.had;if(!had)return false;
+ let put=false;
+ GN.forEach(n=>{
+  const old=had[n],bl=B[n]||[];if(!bl.length)return;
+  if(!old){L[n]=bl.map(r=>Object.assign({},r));put=true;return;}
+  const fresh=GF[n].filter(c=>old.indexOf(c)<0);if(!fresh.length)return;
+  const b=new Map(gKeyed(n,bl));
+  gKeyed(n,L[n]||[]).forEach(p=>{const bb=b.get(p[0]);if(bb)fresh.forEach(c=>{const v=bb[c]||"";if((p[1][c]||"")!==v){p[1][c]=v;put=true;}});});
+ });
+ return put;
+}
+/* which columns does the stored copy on this device hold? */
+function ghHad(){
+ let c=null;try{c=core&&core.cols?JSON.parse(core.cols):null;}catch(e){c=null;}
+ GH.had=c||(core&&Array.isArray(core.busy)?GF:GF20);
+}
 /* three-way merge, row by row. base is what both sides last agreed on */
 function ghMerge(B,L,R){
  const M={};
@@ -959,7 +997,7 @@ function ghMerge(B,L,R){
   const b=new Map(gKeyed(name,B[name]||[])),lk=gKeyed(name,L[name]||[]),rk=gKeyed(name,R[name]||[]),l=new Map(lk),r=new Map(rk),out=[];
   rk.forEach(p=>{
    const k=p[0],rr=p[1],ll=l.get(k),bb=b.get(k);
-   if(!ll){if(bb&&gSame(name,rr,bb))return;out.push(Object.assign({},rr));return;}
+   if(!ll){if(bb&&gSame(name,rr,bb)&&GSTAY.indexOf(name)<0)return;out.push(Object.assign({},rr));return;}
    const o=Object.assign({},rr);
    if(bb)GF[name].forEach(c=>{if((ll[c]||"")!==(bb[c]||""))o[c]=ll[c]||"";});
    out.push(o);
@@ -1095,7 +1133,8 @@ const ghParse=files=>{const T={},H={},E={},W={},HL={};GN.forEach(n=>{const f=fil
 /* read the files that changed since last time */
 async function ghRead(head){
  const base=GH.base,files={};
- if(base&&base.commit===head){GN.forEach(n=>{if(base.files[n])files[n]=base.files[n];});return files;}
+ /* a copy kept by an older version may miss whole files, so it is only trusted as it is when this version wrote it */
+ if(base&&base.commit===head&&base.cols===GFS){GN.forEach(n=>{if(base.files[n])files[n]=base.files[n];});return files;}
  let list=[];
  try{list=await ghApi("/contents/data?ref="+head);}catch(e){if(e.status!==404)throw e;}
  const want=(Array.isArray(list)?list:[]).filter(f=>f.type==="file"&&/\.csv$/.test(f.name)&&GF[f.name.slice(0,-4)]);
@@ -1148,11 +1187,14 @@ async function ghSync(){
    const files=await ghRead(head);
    const raw=ghParse(files),rem=ghParse(files),bas=ghParse(GH.base?GH.base.files:null);
    const R=ghTidy(rem.T),B=bas.T,fresh=!GH.base;
-   const L=ghTables(B),M=ghMerge(B,L,R);
-   if(!core||!ghEqual(M,L)){
+   const L=ghTables(B),kn=ghKnown(B,L),M=ghMerge(B,L,R);
+   if(!core||kn||!ghEqual(M,L)){
     if(!fresh){const nw=ghNews(B,R);if(nw.length)GH.news=nw.concat(GH.news).slice(0,12);}
     ghApply(M);cacheLocal();
    }
+   /* from here on this device holds every column of this version */
+   if(core.cols!==GFS){core.cols=GFS;cacheLocal();}
+   GH.had=GF;
    const P=ghCarry(ghTables(M),M),ch=[];
    for(const n of GN){
     const rows=P[n]||[];if(!files[n]&&!rows.length)continue;
@@ -1177,7 +1219,7 @@ async function ghSync(){
     commit=nc.sha;GH.hist=null;
     for(const f of ch)files[f.n]={sha:await blobSha(f.text),text:f.text};
    }
-   GH.base={repo:GH.cfg.owner+"/"+GH.cfg.repo,commit:commit,files:files};ghKeep();
+   GH.base={repo:GH.cfg.owner+"/"+GH.cfg.repo,commit:commit,files:files,cols:GFS};ghKeep();
    GH.at=Date.now();GH.err="";GH.fails=0;
    {const now=ghParse(files).T;if(!ghEqual(ghTables(now),now)){GH.loop=(GH.loop||0)+1;if(GH.loop<6)GH.again=true;}else GH.loop=0;}
    done=true;break;
@@ -1207,7 +1249,7 @@ function ghStart(){
 }
 function ghBoot(){
  document.documentElement.dataset.store="github";
- ghLoadCfg();
+ ghLoadCfg();ghHad();
  if(!ghOK()){setSync("none");ghAsk("");renderAll();return;}
  if(core){ready=true;setSync("saving");renderAll();}
  ghStart();ghSync();
