@@ -25,6 +25,7 @@
 }
 @media (prefers-color-scheme:dark){:root{--bg:#121120;--bg2:#171329;--card:#1d1a30;--ink:#f3f1ff;--muted:#a6a2bd;--line:#2d2947;--soft:#26223d;--accent:#8f78ff;--shadow:0 8px 28px rgba(0,0,0,.35);--status-bar-color:#121120}}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%) fixed;min-height:100vh;-webkit-tap-highlight-color:transparent;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -249,7 +250,7 @@ h2 small{margin-left:auto;font-size:13px;font-weight:500;color:var(--muted)}
 <div id="toast" aria-live="polite"></div>
 <script>
 "use strict";
-const APP_VERSION = "1.0";
+const APP_VERSION = "1.1";
 const API = "https://api.github.com";
 const FILES = ["rooms","quests","todos","ideas","challenges","checkins","log","surprises","settings"];
 const FILE_OF = {todo:"todos", quest:"quests", idea:"ideas", challenge:"challenges"};

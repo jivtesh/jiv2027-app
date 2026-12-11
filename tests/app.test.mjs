@@ -61,6 +61,7 @@ try {
   const {ctx, page} = await session({width: 390, height: 844}, true);
   await page.goto(url);
   check("setup screen shows first", await page.getByRole("button", {name: "Open my lists"}).isVisible());
+  check("no save pill before there is a key", !(await page.locator("#sync").isVisible()));
   const href = await page.locator("#keyLink").getAttribute("href");
   check("key link asks for contents write on jivtesh", href.includes("contents=write") && href.includes("target_name=jivtesh") && href.includes("expires_in=366"), href);
   if (shots) await page.screenshot({path: `${shots}/0-setup-phone.png`});
