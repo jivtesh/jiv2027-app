@@ -282,6 +282,13 @@ body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
 .wall-col{min-height:220px;padding:10px;border:1.5px dashed var(--line);border-radius:16px;min-width:0}
 .wall-col:has(.sticky-cloud:empty){min-height:66px}
 .unplanned-tray{margin-top:14px;padding:14px;border:1px dashed #9cb4a8;border-radius:16px}
+.area-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.area-tab{padding:12px;border:2px solid transparent;border-radius:14px;background:var(--paper);text-align:left;min-width:0}
+.area-tab b{display:block;font-size:14px}.area-tab small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.area-tab[aria-pressed=true]{border-color:var(--accent)}.area-board .sticky{flex:1 1 140px;max-width:180px}
+.capture-types{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.capture-types .btn{padding:7px 10px}
+.sn-plan{font-size:10px;color:#435c50}.wall-view-picker{padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+@media(max-width:899px){.area-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.area-tab{padding:8px 10px}.area-tab b{font-size:13px}.area-board .sticky{width:calc(50% - 6px);max-width:none;flex:0 0 calc(50% - 6px);min-height:96px}.area-board .sticky.large{min-height:134px}}
 .zone-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
 .zone-head b{font-size:14px}.zone-head span{font-size:11px;color:var(--muted)}
 .drop-hover{outline:3px solid #26735b66!important;outline-offset:-2px;background:#e0f2e8!important}
@@ -321,11 +328,11 @@ body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
 <div id="toast" aria-live="polite"></div>
 <script>
 "use strict";
-const APP_VERSION = "2.0";
+const APP_VERSION = "2.1";
 const API = "https://api.github.com";
 const FILES = ["rooms","quests","todos","ideas","challenges","checkins","log","surprises","settings","availability"];
 const FILE_OF = {todo:"todos", quest:"quests", idea:"ideas", challenge:"challenges"};
-const KIND_NAME = {todo:"To-do", quest:"Quest", idea:"Idea", challenge:"Big quest"};
+const KIND_NAME = {todo:"To-do", quest:"Recurring quest", idea:"Idea", challenge:"Challenge"};
 const HEADERS = {
   rooms:["id","name"],
   quests:["id","title","room","times_per_week","status","minutes","from","added"],
@@ -539,8 +546,9 @@ const saveQueue = () => { try { S().setItem(K.queue, JSON.stringify(queue)); } c
 const saveMine = () => { try { S().setItem(K.mine, JSON.stringify([...mine].slice(-60))); } catch {} };
 let ui = Object.assign({tab: "days", mapMode: "todos", evening: 90}, readJSON(localStorage, K.ui) || {});
 if (["now","time","plan","ideas"].includes(ui.tab)) ui.tab = "days";
-Object.assign(ui, {wallBy:"when", filterKind:"all", filterRoom:"all", filterTime:"all", filterMood:"all", filterStatus:"open", search:"", page:0});
-const saveUi = () => { try { localStorage.setItem(K.ui, JSON.stringify({tab: ui.tab, mapMode: ui.mapMode, evening: ui.evening})); } catch {} };
+if (!["area","when","time","room"].includes(ui.wallBy)) ui.wallBy="area";
+Object.assign(ui, {filterKind:"all", filterRoom:"all", filterTime:"all", filterMood:"all", filterStatus:"open", search:"", page:0});
+const saveUi = () => { try { localStorage.setItem(K.ui, JSON.stringify({tab: ui.tab, mapMode: ui.mapMode, evening: ui.evening,wallBy:ui.wallBy,wallArea:ui.wallArea})); } catch {} };
 
 /* ---------- GitHub ---------- */
 const R = () => `/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`;
@@ -707,7 +715,7 @@ function buildModel(T){
     for (const it of items) {
       const r = source.get(it.id);
       Object.assign(it, {when:r.when || "", slotStart:r.slot_start || "", notes:r.notes || "", energy:r.energy || "",
-        shortTitle:r.short_title || "", next_step:r.next_step || "", room:roomOf(r.room)});
+        shortTitle:r.short_title || "", next_step:r.next_step || "", group:r.group || "", room:roomOf(r.room)});
       if (kind==="quest") {
         const done=log.filter(l=>l.item_id===it.id && l.action==="done" && (l.item_kind?l.item_kind==="quest":l.item===it.title));
         it.doneToday=done.some(l=>l.date===today);
@@ -1076,6 +1084,7 @@ function itemSheet(it){
   if (it.kind === "idea") h += `<div><div class="lbl">Next step</div><input class="field" data-field="next_step" value="${esc(it.next_step)}" placeholder="The first thing to do"></div>`;
   h += `<div><label class="lbl" for="progress-note">Where I left off</label><textarea id="progress-note" rows="2" data-field="notes" placeholder="Type or use your keyboard's microphone">${esc(it.notes)}</textarea></div>`;
   h += `<details><summary>Room, energy and short label</summary><div><div class="chips">${M.rooms.map(r => `<button class="chip" style="--c:${r.color}" aria-pressed="${it.room === r}" data-act="set" data-field="room" data-v="${esc(r.name)}">${esc(r.name)}</button>`).join("")}</div>
+    <label class="quiet-note">Group<select class="field" data-field="group" aria-label="Group"><option value="">Automatic</option>${AREAS.map(a=>`<option value="${a.id}" ${it.group===a.id?"selected":""}>${a.name}</option>`).join("")}</select></label>
     <label class="quiet-note">Short label (full title stays above)<input class="field" data-field="short_title" value="${esc(it.shortTitle)}" maxlength="60"></label>
     <div class="chips">${["","low","fun","focus"].map(v => `<button class="chip" data-act="set" data-field="energy" data-v="${v}" aria-pressed="${it.energy === v}">${v || "Any energy"}</button>`).join("")}</div></div></details>`;
   h += `<div><div class="lbl">${it.kind === "challenge" ? "Time for the step" : it.kind === "quest" ? "Time each go" : "Time"} ${it.guess ? `<span class="pill guess">guess</span>` : ""}</div><div class="chips">${TIME_CHIPS.map(m => `<button class="chip" aria-pressed="${it.minutes === m}" data-act="set" data-field="minutes" data-v="${m}">${fmt(m)}</button>`).join("")}${it.guess ? `<button class="chip" style="--c:var(--good)" aria-pressed="true" data-act="confirm-time">${ic("check")} Looks right</button>` : ""}</div></div>`;
@@ -1107,16 +1116,17 @@ function roomSheet(rid){
 }
 function addSheet(){
   const d = ui.addDraft;
-  const kinds = [["todo", "To-do"], ["idea", "Idea"], ["quest", "Quest"], ["challenge", "Big quest"]];
+  const kinds = [["todo", "To-do"], ["idea", "Idea"], ["quest", "Recurring quest"], ["challenge", "Challenge"]];
   return sheetWrap(`<form data-form="add" style="display:grid;gap:14px">
     <div class="shead"><h2>Add something</h2>${closeBtn}</div>
     <div style="display:flex;gap:8px;align-items:flex-start"><textarea rows="3" name="t" data-draft-text placeholder="${d.kind === "idea" ? "Your idea, in your words" : "What is it?"}" aria-label="What to add">${esc(d.text)}</textarea>${micBtn("add")}</div>
+    <p class="quiet-note">One note becomes one item. Long notes are not split into tasks automatically.</p>
     <div class="chips">${kinds.map(([k, n]) => `<button type="button" class="chip" aria-pressed="${d.kind === k}" data-act="draft" data-k="kind" data-v="${k}">${n}</button>`).join("")}</div>
-    ${d.kind !== "challenge" ? `<div><div class="lbl">Room</div><div class="chips">${M.rooms.map(r => `<button type="button" class="chip" style="--c:${r.color}" aria-pressed="${d.room === r.name}" data-act="draft" data-k="room" data-v="${esc(r.name)}">${esc(r.name)}</button>`).join("")}</div></div>` : ""}
+    <div><div class="lbl">Room</div><div class="chips">${M.rooms.map(r => `<button type="button" class="chip" style="--c:${r.color}" aria-pressed="${d.room === r.name}" data-act="draft" data-k="room" data-v="${esc(r.name)}">${esc(r.name)}</button>`).join("")}</div></div>
     ${d.kind !== "challenge" ? `<div><div class="lbl">${d.kind === "quest" ? "Time each go" : "Time guess"}</div><div class="chips">${[5, 15, 30, 60, 120, 240].map(m => `<button type="button" class="chip" aria-pressed="${d.minutes === m}" data-act="draft" data-k="minutes" data-v="${m}">${fmt(m)}</button>`).join("")}</div></div>` : ""}
     ${d.kind === "todo" ? `<div><div class="lbl">When</div><div class="chips">${[{id:"near",name:"Next 3 days"},{id:"month",name:"This month"},{id:"someday",name:"Later"}].map(w => `<button type="button" class="chip" aria-pressed="${d.when === w.id}" data-act="draft" data-k="when" data-v="${w.id}">${w.name}</button>`).join("")}</div></div>` : ""}
     ${d.kind === "quest" ? `<div><div class="lbl">Times a week</div><div class="stepper"><button type="button" data-act="draft" data-k="per" data-v="${Math.max(1, d.per - 1)}">−</button><span>${d.per} a week</span><button type="button" data-act="draft" data-k="per" data-v="${Math.min(7, d.per + 1)}">+</button></div></div>` : ""}
-    <button class="btn" type="submit">${ic("plus")} Add ${d.kind === "challenge" ? "big quest" : d.kind === "todo" ? "to-do" : d.kind}</button>
+    <button class="btn" type="submit">${ic("plus")} Add ${d.kind === "todo" ? "to-do" : d.kind === "quest" ? "recurring quest" : d.kind}</button>
     <p class="meta" style="margin:0">Goes into data/${FILE_OF[d.kind]}.csv on GitHub. One change, one commit.</p>
   </form>`, "Add something");
 }
@@ -1234,6 +1244,7 @@ function saveField(it, field, value){
   else if (field === "in_the_way") { if (value.trim() === it.in_the_way) return; v.in_the_way = value.trim(); msg = `What's in the way of ${it.title}`; }
   else if (field === "small_step") { if (value.trim() === it.small_step) return; v.small_step = value.trim(); v.step_from = "jiv"; msg = `New small step for ${it.title}: ${value.trim()}`; }
   else if (field === "next_step") { if (value.trim() === it.next_step) return; v.next_step = value.trim(); msg = `Next step for idea: ${value.trim()}`; }
+  else if (field === "group") { if (value===it.group || (value && !AREAS.some(a=>a.id===value))) return; v.group=value; msg=`Group note: ${it.title}`; }
   else if (["notes","short_title","energy"].includes(field)) { if (value.trim()===(field==="short_title"?it.shortTitle:it[field])) return; v[field] = value.trim(); msg = `Update ${field === "notes" ? "notes" : field === "energy" ? "energy" : "short label"}: ${it.title}`; }
   else return;
   enqueue(msg, [{t: "set", f, id: it.id, v}], {key: `edit:${f}:${it.id}:${field}`,
@@ -1259,7 +1270,7 @@ function addThing(){
   if (d.kind === "todo") v = {id, title: text, room: d.room, status: "open", done_on: "", minutes: "", wish: "", from: "jiv", added: M.today};
   else if (d.kind === "quest") v = {id, title: text, room: d.room, times_per_week: String(d.per), status: "open", minutes: "", from: "jiv", added: M.today};
   else if (d.kind === "idea") v = {id, idea: text, room: d.room, added: M.today, ...(view.ideas && view.ideas.header.includes("status") ? {status: "open"} : {})};
-  else v = {id, title: text, in_the_way: "", small_step: "", step_minutes: "", step_from: "", status: "open", added: M.today};
+  else v = {id, title: text, in_the_way: "", small_step: "", step_minutes: "", step_from: "", status: "open", added: M.today,room:d.room};
   if (d.minutes != null && d.kind !== "challenge") { v.minutes = String(d.minutes); v.minutes_from = "jiv"; }
   if (d.kind === "todo" && d.when) v.when = whenValue(d.when);
   ui.layer = null; ui.addDraft = null;
@@ -1299,7 +1310,7 @@ document.addEventListener("click", e => {
     case "move": doMove(ds.kind, ds.id, ds.a, el); break;
     case "open": openLayer({type: "item", kind: ds.kind, id: ds.id}); break;
     case "room": openLayer({type: "room", id: ds.room}); break;
-    case "add": ui.addDraft = {kind: ds.kind || "todo", text: "", room: ds.room || "", minutes: null, when: "", per: 1}; openLayer({type: "add", focus: "textarea"}); break;
+    case "add": ui.addDraft = {kind: ds.kind || "todo", text: ui.captureText || "", room: ds.room || "", minutes: null, when: "", per: 1}; ui.captureText="";openLayer({type: "add", focus: "textarea"}); break;
     case "draft": { const d = ui.addDraft; const k = ds.k; let v = ds.v; if (k === "minutes" || k === "per") v = +v; d[k] = (d[k] === v && k !== "kind" && k !== "per") ? (k === "minutes" ? null : "") : v; refreshLayer(true); break; }
     case "close": case "scrim": closeLayer(); break;
     case "set": if (cur) saveField(cur, ds.field, ds.v); break;
@@ -1363,6 +1374,25 @@ let rsz; addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(
 
 /* ---------- calm boards ---------- */
 const PAPERS = {love:"#fadbd8",kids:"#d6ecfa",family:"#dcf0d5",friends:"#fde0c2",purpose:"#e5dffa",play:"#fdeba6",growth:"#e5dffa",self:"#ceefe3",work:"#dce5f7",base:"#e4e7ec"};
+const AREAS = [
+  {id:"work",name:"Work",color:"#dce5f7"},{id:"movement",name:"Movement",color:"#ceefe3"},
+  {id:"relationships",name:"Relationships",color:"#fadbd8"},{id:"home",name:"Home & admin",color:"#e4e7ec"},
+  {id:"growth",name:"Learning & making",color:"#e5dffa"},{id:"rest",name:"Rest & care",color:"#dcf0d5"},
+  {id:"play",name:"Play",color:"#fdeba6"},{id:"other",name:"Other",color:"#fde0c2"}
+];
+function noteArea(it){
+  if (AREAS.some(a=>a.id===it.group)) return it.group;
+  const room=it.room?.id, text=it.title.toLowerCase();
+  if (room==="work") return "work";
+  if (["love","kids","family","friends"].includes(room)) return "relationships";
+  if (/\b(walk|walking|yoga|stretch|stretching|dance|dancing|padel|gym|run|running|workout|exercise|swim|swimming|cycling)\b/.test(text) ||
+    (room==="self" && /\btraining\b/.test(text))) return "movement";
+  if (room==="base") return "home";
+  if (room==="self") return "rest";
+  if (["growth","purpose"].includes(room)) return "growth";
+  if (room==="play") return "play";
+  return "other";
+}
 const allNotes = () => [...M.todos,...M.quests,...M.ideas,...M.challenges];
 const noteKey = it => `${it.kind}:${it.id}`;
 const didToday = it => M.log.some(l => l.date === M.today && l.action === "done" && l.item_id === it.id &&
@@ -1447,6 +1477,7 @@ function sticky(it){
   return `<article class="sticky ${size} ${done?"done":""} ${it.noTime||it.guess?"uncertain":""}" style="--paper:${PAPERS[it.room?.id] || "#fdeba6"}" tabindex="0" role="button"
     data-note="${esc(noteKey(it))}" data-act="open" data-kind="${it.kind}" data-id="${esc(it.id)}" aria-label="${esc(it.title)}, ${esc(fmt(it.minutes))}" title="${esc(it.title)}">
     <span class="sn-kind">${esc(KIND_NAME[it.kind])}${it.kind==="challenge"?" · next step":""}</span><span class="sn-title">${esc(title)}</span>
+    ${it.when?`<span class="sn-plan">${esc(it.when==="someday"?"Later":validDay(it.when)?prettyDay(it.when):/^\d{4}-W\d{2}$/.test(it.when)?`Week of ${prettyDay(dayStr(weekMonday(it.when)))}`:it.when)}</span>`:""}
     <span class="sn-foot"><span>${it.noTime?"? min":fmt(it.minutes)}${it.guess?" ?":""}${it.notes?" · note":""}</span>
     ${done?ic("check"):`<button class="tick" aria-label="${it.kind==="challenge"?"Did the step":"Done"}: ${esc(it.title)}" data-act="move" data-a="done" data-kind="${it.kind}" data-id="${esc(it.id)}">${ic("check")}</button>`}</span></article>`;
 }
@@ -1469,14 +1500,15 @@ function filterBar(){
     <label>Find<input type="search" data-search value="${esc(ui.search)}" placeholder="A few words" aria-label="Find a note"></label>
     <button class="btn ghost sm" data-act="clear-filters">Reset</button></div></details>`;
 }
-function notePage(items){
-  const count=12, pages=Math.max(1,Math.ceil(items.length/count)); ui.page=Math.max(0,Math.min(ui.page,pages-1));
+function notePage(items,count=12){
+  const pages=Math.max(1,Math.ceil(items.length/count)); ui.page=Math.max(0,Math.min(ui.page,pages-1));
   const shown=items.slice(ui.page*count,(ui.page+1)*count);
   return {shown,controls:`<div class="pager"><button class="btn ghost sm" data-act="note-page" data-d="-1" ${ui.page===0?"disabled":""}>Back</button>
     <span>${items.length ? `${ui.page*count+1}-${ui.page*count+shown.length} of ${items.length}`:"No notes match"}</span><button class="btn ghost sm" data-act="note-page" data-d="1" ${ui.page>=pages-1?"disabled":""}>Next</button></div>`};
 }
 function captureBar(){
-  return `<form class="capture" data-form="capture"><input name="t" value="${esc(ui.captureText || "")}" data-capture-text placeholder="Type or dictate a new note" aria-label="New note" autocomplete="off"><button class="btn sm" type="submit">${ic("plus")} Add</button></form>`;
+  return `<div class="capture-types" aria-label="Add an item">${Object.entries(KIND_NAME).map(([kind,name])=>`<button class="btn ghost sm" data-act="add" data-kind="${kind}">${ic("plus")} ${name}</button>`).join("")}</div>
+    <form class="capture" data-form="capture"><input name="t" value="${esc(ui.captureText || "")}" data-capture-text placeholder="Type or dictate one item" aria-label="New note" autocomplete="off"><button class="btn sm" type="submit">Review</button></form>`;
 }
 function doneTray(){
   const n=M.log.filter(l=>l.date===M.today && l.action==="done").length;
@@ -1513,13 +1545,25 @@ function wallGroup(it){
   return "later";
 }
 function viewWall(){
-  const items=filterNotes(allNotes()), page=notePage(items);
+  const items=filterNotes(allNotes());
+  const picker=`<label class="quiet-note">View <select class="wall-view-picker" data-wall-view aria-label="Wall view">${[["area","Related groups"],["when","By when"],["time","By time"],["room","By room"]].map(([v,n])=>`<option value="${v}" ${ui.wallBy===v?"selected":""}>${n}</option>`).join("")}</select></label>`;
+  const top=`<div class="page-head"><div><h1>Sticky wall</h1><p>Related things together. One group at a time.</p></div><button class="btn ghost sm" data-act="small-win">One small win</button></div>
+    <div class="board-tools">${picker}</div>${filterBar()}${captureBar()}`;
+  if (ui.wallBy==="area") {
+    if (!AREAS.some(a=>a.id===ui.wallArea)) ui.wallArea=AREAS.find(a=>items.some(it=>noteArea(it)===a.id))?.id || "work";
+    const area=AREAS.find(a=>a.id===ui.wallArea), set=items.filter(it=>noteArea(it)===area.id), page=notePage(set,6);
+    return `${top}<div class="area-tabs" aria-label="Related groups">${AREAS.map(a=>{
+      const count=items.filter(it=>noteArea(it)===a.id).length;
+      return `<button class="area-tab" style="--paper:${a.color}" data-act="wall-area" data-area="${a.id}" data-drop="group:${a.id}" aria-pressed="${a.id===ui.wallArea}"><b>${a.name}</b><small>${count} ${count===1?"note":"notes"}</small></button>`;
+    }).join("")}</div><section class="paper-board area-board"><div class="zone-head"><b>${area.name}</b><span>${fmtTotal(sum(set,it=>it.minutes||0))}${set.some(it=>it.noTime)?" + ?":""}</span></div>
+      <div class="sticky-cloud">${page.shown.map(sticky).join("") || `<p class="quiet-note">No notes here with these filters.</p>`}</div>${page.controls}</section>
+      <p class="quiet-note">Drag to a group to change it. Automatic groups use rooms and movement words.</p>${doneTray()}`;
+  }
+  const page=notePage(items);
   const groups=ui.wallBy==="room"?[...M.rooms.map(r=>[r.id,r.name]),["none","No room"]]:
     ui.wallBy==="time"?[["quick","Up to 20 min"],["hour","Up to 1 h"],["long","More time"],["unknown","Needs a time"]]:
     [["near","Next 3 days"],["month","This month"],["later","Later"]];
-  return `<div class="page-head"><div><h1>Sticky wall</h1><p>Bigger note, more time. Dashed edge, a guess.</p></div><button class="btn ghost sm" data-act="small-win">One small win</button></div>
-    <div class="board-tools"><div class="seg">${[["when","By when"],["time","By time"],["room","By room"]].map(([v,n])=>`<button aria-pressed="${ui.wallBy===v}" data-act="wall-by" data-v="${v}">${n}</button>`).join("")}</div></div>
-    ${filterBar()}${captureBar()}<div class="paper-board"><div class="wall-grid">${groups.map(([id,title])=>{
+  return `${top}<div class="paper-board"><div class="wall-grid">${groups.map(([id,title])=>{
       const set=items.filter(it=>wallGroup(it)===id);
       return `<section class="wall-col" data-drop="${ui.wallBy}:${esc(id)}"><div class="zone-head"><b>${esc(title)}</b><span>${set.length} · ${fmtTotal(sum(set,it=>it.minutes||0))}${set.some(it=>it.noTime)?"+ ?":""}</span></div>
         <div class="sticky-cloud">${page.shown.filter(it=>wallGroup(it)===id).map(sticky).join("")}</div></section>`;
@@ -1544,7 +1588,8 @@ function yearPerspective(now=new Date()){
   const rest=gross*p.rest/100;
   const dayFraction=Math.max(0,(tomorrow-now)/(tomorrow-addDays(now,0)));
   const remainingDays=Math.max(0,days-1)+dayFraction;
-  const recurring=p.quests?sum(M.open.quests,q=>(q.minutes || 0)*q.per)*remainingDays/7:0;
+  const activeQuests=M.open.quests.filter(q=>q.when!=="someday");
+  const recurring=p.quests?sum(activeQuests,q=>(q.minutes || 0)*q.per)*remainingDays/7:0;
   const planned=allNotes().filter(it=>it.kind!=="quest" && it.status==="open" && plannedBefore(it,end,now));
   const committed=sum(planned,it=>it.minutes || 0), available=Math.max(0,gross-rest-recurring-committed);
   const plannedKeys=new Set(planned.map(noteKey));
@@ -1557,7 +1602,7 @@ function yearPerspective(now=new Date()){
   }
   return {year:now.getFullYear(),days,mapped,unknownDays,gross,rest,recurring,committed,available,planned,fits,
     over:Math.max(0,rest+recurring+committed-gross),missing:M.open.todos.filter(it=>it.noTime).length,
-    unknownQuests:p.quests?M.open.quests.filter(q=>q.noTime).length:0,unknownPlanned:planned.filter(it=>it.noTime).length};
+    unknownQuests:p.quests?activeQuests.filter(q=>q.noTime).length:0,unknownPlanned:planned.filter(it=>it.noTime).length};
 }
 function viewYear(){
   const y=yearPerspective(), notes=y.fits.slice(0,6), cellSize=Math.max(60,Math.ceil(y.gross/60/240)*60), cells=Math.ceil(y.gross/cellSize);
@@ -1632,6 +1677,7 @@ function planNote(it,destination,allowOver=false){
     ui.layer=null; enqueue(`Plan: ${it.title}, ${slotLabel(s)}`,[{t:"set",f:FILE_OF[it.kind],id:it.id,v:{when:s.date,slot_start:clock(s.start)}}]); return;
   }
   const [group,value]=destination.includes(":")?destination.split(":"):["when",destination];
+  if (group==="group") { saveField(it,"group",value);return; }
   if (group==="room") { saveField(it,"room",M.rooms.find(r=>r.id===value)?.name || ""); return; }
   if (group==="time") {
     const mins={quick:15,hour:45,long:120};
@@ -1721,28 +1767,29 @@ document.addEventListener("click",e=>{
     case "planner-settings":openLayer({type:"planner-settings"});break;
     case "busy-edit":openLayer({type:"busy",id:ds.id,day:ds.day,start:ds.start,end:ds.end});break;
     case "busy-remove": { const b=M.availability.find(b=>b.id===ds.id); if (!b) break; ui.layer=null; enqueue(`Free time: ${b.title}`,[{t:"set",f:"availability",id:b.id,v:{status:"dropped"}},{t:"setting",f:"settings",key:`planner_checked:${b.date}`,value:"no"}]); break; }
-    case "wall-by":ui.wallBy=ds.v;ui.page=0;render();break;
+    case "wall-area":ui.wallArea=ds.area;ui.page=0;saveUi();render();break;
     case "note-page":ui.page+=Number(ds.d);render();break;
-    case "clear-filters":Object.assign(ui,{filterKind:"all",filterRoom:"all",filterTime:"all",filterMood:"all",filterStatus:"open",search:"",page:0});render();break;
+    case "clear-filters":Object.assign(ui,{filterKind:"all",filterRoom:"all",filterTime:"all",filterMood:"all",filterStatus:"open",search:"",wallArea:"",page:0});render();break;
     case "place":planNote(findItem(ds.kind,ds.id),ds.destination);break;
     case "fit-anyway": { const l=ui.layer; planNote(findItem(l.kind,l.id),"slot:"+l.slot,true); break; }
     case "split":splitNote(findItem(ds.kind,ds.id),ds.slot);break;
     case "small-win":smallWin();break;
-    case "show-done":ui.tab="wall";ui.filterStatus="done";ui.page=0;render();break;
+    case "show-done":ui.tab="wall";ui.filterStatus="done";ui.wallArea="";ui.page=0;render();break;
     case "slot-list":ui.tab="wall";ui.wallBy="when";ui.page=0;render();toast("All notes stay on the wall. Use Next to see more.");break;
   }
 });
 document.addEventListener("change",e=>{
   const el=e.target, ds=el.dataset;
   if (ds.plannerDate!==undefined) { if (validDay(el.value)) { ui.startDay=el.value;render(); } }
+  else if (ds.wallView!==undefined) { ui.wallBy=el.value;ui.page=0;saveUi();render(); }
   else if (ds.dayChecked) enqueue(`Check times: ${ds.dayChecked}`,[{t:"setting",f:"settings",key:`planner_checked:${ds.dayChecked}`,value:el.checked?"yes":"no"}]);
-  else if (ds.filter) { ui[ds.filter]=el.value;ui.page=0;render(); }
+  else if (ds.filter) { ui[ds.filter]=el.value;ui.page=0;ui.wallArea="";render(); }
   else if (ds.placeKind && el.value) planNote(findItem(ds.placeKind,ds.placeId),"slot:"+el.value);
 });
 document.addEventListener("input",e=>{
   if (e.target.matches("[data-capture-text]")) ui.captureText=e.target.value;
   if (e.target.matches("[data-search]")) {
-    const value=e.target.value; ui.search=value;ui.page=0;render();
+    const value=e.target.value; ui.search=value;ui.page=0;ui.wallArea="";render();
     const input=$("[data-search]"); input?.focus();
   }
 });

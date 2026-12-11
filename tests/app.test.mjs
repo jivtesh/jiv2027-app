@@ -192,18 +192,23 @@ try {
   await p3.reload(); await p3.waitForSelector(".day-grid");
   check("planner does not seed or change the dataset on load",calm.patches===0);
   await tab(p3,"wall");
+  check("wall starts with related groups",await p3.locator("[data-wall-view]").inputValue()==="area");
   const expected=await p3.evaluate(()=>filterNotes(allNotes()).map(noteKey).sort());
   const seen=new Set();
-  for (let i=0;i<100;i++) {
-    const notes=await p3.locator("main [data-note]").evaluateAll(els=>els.map(e=>e.dataset.note));
-    check(`wall page ${i+1} stays at 12 notes or fewer`,notes.length<=12);
-    for (const key of notes) seen.add(key);
-    const next=p3.locator(".pager button[data-d='1']");
-    if (await next.isDisabled()) break;
-    await next.click();
+  const areas=await p3.locator("[data-act=wall-area]").evaluateAll(els=>els.map(e=>e.dataset.area));
+  for (const area of areas) {
+    await p3.locator(`[data-area=${area}]`).click();
+    for (let i=0;i<100;i++) {
+      const notes=await p3.locator("main [data-note]").evaluateAll(els=>els.map(e=>e.dataset.note));
+      check(`${area} page ${i+1} stays at six notes or fewer`,notes.length<=6);
+      for (const key of notes) seen.add(key);
+      const next=p3.locator(".pager button[data-d='1']");
+      if (await next.isDisabled()) break;
+      await next.click();
+    }
   }
-  check("every open CSV item is reachable across pages",JSON.stringify([...seen].sort())===JSON.stringify(expected));
-  await p3.evaluate(()=>{ui.page=0;render();});
+  check("every open CSV item is reachable across groups and pages",JSON.stringify([...seen].sort())===JSON.stringify(expected));
+  await p3.evaluate(()=>{ui.page=0;ui.wallArea="";render();});
   for (const t of ["days","slots","wall","year"]) {
     await tab(p3,t);
     if (shots) await p3.screenshot({path:path.join(shots,`calm-${t}-pc.png`),fullPage:true});
@@ -235,9 +240,13 @@ try {
       M.todos=M.todos.map(t=>t.id==="t1"?{...t,when:"2026-12-31"}:t); M.open={...M.open,todos:M.todos.filter(t=>t.status==="open")};
       const planned=yearPerspective(new Date(2026,11,31,10));
       const rollover=yearPerspective(new Date(2027,0,1,0));
+      M.settings.planner_include_quests="yes";
+      const beforeParking=yearPerspective(new Date(2026,11,31,0)).recurring;
+      M.open={...M.open,quests:M.open.quests.map(q=>q.id==="q1"?{...q,when:"someday"}:q)};
+      const parked=yearPerspective(new Date(2026,11,31,0)).recurring;
       const result={late:midnight.gross,last:[lastDay.gross,lastDay.rest,lastDay.available],zero:zero.available,
         overlap:overlap.free,mapped:mapped.gross,invalid:invalid.free,planned:[planned.committed,planned.available],
-        missing:planned.missing,rollover:rollover.year,fitKeys:planned.fits.map(noteKey)};
+        missing:planned.missing,rollover:rollover.year,fitKeys:planned.fits.map(noteKey),parkedTime:beforeParking-parked};
       M=saved;M.availability=records;render();return result;
     });
     check("elapsed last-day hours are excluded",math.late===0);
@@ -248,6 +257,7 @@ try {
     check("planned effort is subtracted once",JSON.stringify(math.planned)==="[10,80]" && !math.fitKeys.includes("todo:t1"));
     check("missing estimates stay separate",math.missing===1);
     check("year horizon rolls forward without hard-coded 2027",math.rollover===2027);
+    check("parked recurring quests do not consume the year budget",Math.abs(math.parkedTime-50/7)<.000001);
 
     await p3.setViewportSize({width:1120,height:900});
     await tab(p3,"days");
@@ -325,7 +335,7 @@ try {
     await p4.locator(".filter-drawer summary").click();
     await p4.selectOption("[data-filter=filterKind]","todo");
     await p4.fill("[data-search]","dentist");
-    await p4.click('[data-act=wall-by][data-v=time]');
+    await p4.selectOption("[data-wall-view]","time");
     const touchSource=p4.locator('.sticky[data-id=t1]'), touchTarget=p4.locator('[data-drop="time:hour"]');
     await touchSource.scrollIntoViewIfNeeded();
     const ts=await touchSource.boundingBox(), tt=await touchTarget.boundingBox();
@@ -363,6 +373,47 @@ try {
     await p4.evaluate(()=>refresh());
     check("a changed busy interval returns its notes to the tray",await p4.locator('[data-drop=tray] .sticky[data-id=t3]').count()===1);
     check("rescheduling never deletes the note",await p4.evaluate(()=>findItem("todo","t3").when==="2026-12-30"));
+
+    await tab(p4,"wall");
+    await p4.selectOption("[data-wall-view]","area");
+    await p4.locator("[data-area=home]").click();
+    const groupSource=await p4.locator('.sticky[data-id=t1]').boundingBox();
+    const groupTarget=await p4.locator('[data-drop="group:movement"]').boundingBox();
+    await p4.mouse.move(groupSource.x+30,groupSource.y+25);await p4.mouse.down();
+    await p4.mouse.move(groupTarget.x+30,groupTarget.y+20,{steps:15});
+    await p4.waitForTimeout(120);await p4.mouse.up();
+    check("moving a group preserves the room and note",await p4.evaluate(()=>{
+      const it=findItem("todo","t1");return it.group==="movement" && it.room.name==="Basement" && it.notes.includes("Try again");
+    }));
+    await p4.evaluate(()=>{queue.forEach(o=>o.ready=0);scheduleSync(0);});
+    check("manual group is saved to its existing row",await waitFor(()=>calm.file("todos").includes(",movement")));
+    await p4.reload();await p4.waitForSelector(".area-tabs");
+    await p4.locator("[data-area=movement]").click();
+    check("saved grouping survives reload",await p4.locator('.area-board .sticky[data-id=t1]').count()===1);
+
+    const grouping=await p4.evaluate(()=>({
+      work:noteArea({title:"Training course",room:{id:"work"}}),
+      exercise:noteArea({title:"Training with a coach",room:{id:"self"}}),
+      people:noteArea({title:"Lunch together",room:{id:"family"}})
+    }));
+    check("automatic grouping separates work training, movement and relationships",
+      grouping.work==="work" && grouping.exercise==="movement" && grouping.people==="relationships");
+    const ideaCount=await p4.evaluate(()=>M.ideas.length), challengeCount=await p4.evaluate(()=>M.challenges.length);
+    await p4.fill("[data-capture-text]","Try pottery.\nMaybe make a bowl and a cup.");
+    await p4.locator('.capture-types [data-kind=idea]').click();
+    check("idea button keeps dictated text and explains one-item capture",
+      (await p4.locator(".sheet [data-draft-text]").inputValue()).includes("Maybe make") &&
+      await p4.getByText("One note becomes one item.",{exact:false}).isVisible());
+    await p4.click('form[data-form=add] button[type=submit]');
+    check("a long note stays one idea until the user splits it",await p4.evaluate(n=>M.ideas.length===n+1,ideaCount));
+    await p4.locator('.capture-types [data-kind=challenge]').click();
+    await p4.fill(".sheet [data-draft-text]","Learn to draw");
+    await p4.click(".sheet [data-k=room][data-v=Growth]");
+    await p4.click('form[data-form=add] button[type=submit]');
+    check("visible challenge action adds to challenges, with its room",await p4.evaluate(n=>
+      M.challenges.length===n+1 && M.challenges.some(c=>c.title==="Learn to draw" && c.room.name==="Growth"),challengeCount));
+    await p4.evaluate(()=>{queue.forEach(o=>o.ready=0);scheduleSync(0);});
+    check("ideas and challenges reach their own CSV files",await waitFor(()=>calm.file("ideas").includes("Try pottery.") && calm.file("challenges").includes("Learn to draw")));
     await c4.close();
   }
   await c3.close();
