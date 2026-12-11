@@ -47,7 +47,7 @@ const tab = async (p,t) => {
 const waitFor = async (fn, ms = 15000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await fn()) return true; await new Promise(r => setTimeout(r, 150)); } return false; };
 
 const st = createMock(files);
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.TEST_CHROME ? {channel:"chrome"} : {});
 const shots = process.env.SHOTS;
 if (shots) fs.mkdirSync(shots, {recursive: true});
 const errors = [];
@@ -417,6 +417,54 @@ try {
     await c4.close();
   }
   await c3.close();
+  if (!real) {
+    const garden = createMock({...files,
+      "data/todos.csv": '\uFEFFid,title,status,extra\r\nx,"Line one,\nline two",open,keep\r\ny,"<img src=x>",open,other\r\n'});
+    const ctx = await browser.newContext({viewport:{width:375,height:812}});
+    await routeGitHub(ctx,garden);
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(5000);
+    page.on("pageerror", e=>errors.push(e.message));
+    await page.goto(new URL("garden/index.html",url).href);
+    await page.fill("#key","test-token");
+    await page.click("#login button");
+    await page.waitForSelector(".row");
+    check("Garden mobile layout and safe text",await page.evaluate(()=>!document.querySelector("img") && document.body.scrollWidth<=innerWidth && !localStorage.length && !sessionStorage.length));
+    const log = garden.file("log");
+    garden.beforePatch = ()=>garden.externalCommit(f=>{
+      f["data/todos.csv"]=f["data/todos.csv"].replace("keep","external");
+      f["data/log.csv"]+="2026-01-01,08:00,y,Other,later\n";
+    },"Another device");
+    await page.getByRole("button",{name:"Done",exact:true}).first().click();
+    await page.waitForSelector("#notice:text('Saved')");
+    check("Garden retries and preserves raw rows",garden.rejected===1 && garden.file("todos").startsWith('\uFEFFid,title,status,extra,done_on\r\n') && garden.file("todos").includes('done,external,') && garden.file("todos").endsWith('y,"<img src=x>",open,other\r\n'));
+    check("Garden appends once in same commit",garden.file("log").startsWith(log+"2026-01-01,08:00,y,Other,later\n") && garden.file("log").split(",x,").length===2 && garden.commit(garden.commit().parents[0]).message==="Another device");
+    await page.click(".row button");
+    await page.fill('[name=title]',"Local");
+    garden.externalCommit(f=>{f["data/todos.csv"]=f["data/todos.csv"].replace("<img src=x>","Remote");},"Remote");
+    await page.click("#edit .primary");
+    await page.waitForSelector("#error:text('elsewhere')");
+    check("Garden refuses same-field conflict",garden.commit().message==="Remote");
+    await page.click("#cancel");
+    await page.click("nav button:text('Quests')");
+    const quests=garden.file("quests");
+    await page.locator(".row button:last-child").first().click();
+    await page.waitForSelector(".row button:disabled");
+    check("Garden counts quest once without editing it",garden.file("quests")===quests && garden.file("log").includes(",q1,"));
+    await page.click("nav button:text('Ideas')");
+    await page.click("#add");
+    await page.fill('[name=idea]','Tea, "outside"');
+    await page.click("#edit .primary");
+    await page.waitForSelector("article:has-text('Tea,')");
+    check("Garden adds CSV idea",garden.file("ideas").includes('"Tea, ""outside"""'));
+    await page.locator("article:has-text('Tea,') button").first().click();
+    await page.click("#drop"); await page.click("#drop");
+    await page.waitForSelector("dialog",{state:"hidden"});
+    check("Garden retains dropped row",garden.file("ideas").includes("dropped"));
+    await page.click("#lock");
+    check("Garden locks",await page.isVisible("#login") && !await page.inputValue("#key") && !await page.locator(".row").count());
+    await ctx.close();
+  }
   check("no errors in the page", errors.length === 0, errors.join(" | "));
 } catch (e) {
   fails++; console.log("FAIL  test crashed: " + (e && e.stack || e));

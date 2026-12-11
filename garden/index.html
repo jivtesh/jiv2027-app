@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O0AyHT8IU2fOiOy6gCxj1kkYM0R+sELJvKKF4pwuIOk='; style-src 'unsafe-inline'; img-src data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'">
+<meta name="referrer" content="no-referrer">
+<title>Garden · Jiv 2027</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f6f5ed;color:#193e35;font:16px/1.5 system-ui,sans-serif}
+main{width:min(920px,92%);margin:auto;padding:4vh 0}
+header,.bar,nav,.row{display:flex;align-items:center;gap:10px}
+header{margin-bottom:4vh}
+header strong{margin-right:auto;font: bold 24px Georgia}
+small,p,summary{color:#526860}
+small{display:block;font-size:14px}
+button,input,textarea,select,a{font:inherit;color:inherit}
+input,select,textarea,button,a{border:1px solid #ccd6cc;background:#fffefa;border-radius:12px;padding:11px 15px;min-height:46px}
+button,a{cursor:pointer;font-weight:600;text-decoration:none}
+button:hover,a:hover{border-color:#29745c;background:#e5ede4}
+.primary,[aria-pressed=true]{background:#205741;color:white;border-color:transparent}
+.primary:hover,[aria-pressed=true]:hover{background:#143b30}
+button:disabled{opacity:.6;cursor:wait}
+h1,h2{font:normal clamp(34px,5vw,52px)/1.1 Georgia;margin:0 0 18px;letter-spacing:-.04em}
+h2{font-size:32px}
+#entry,dialog,.row{background:#fffefa;border:1px solid #dce2d7;box-shadow:0 10px 40px #203b2808}
+#entry{display:grid;grid-template-columns:45% 1fr;border-radius:28px;overflow:hidden}
+#art{width:100%;height:100%;background:#fbe3b4}
+#login{padding:clamp(22px,4vw,48px)}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 5px}
+input,textarea,select{display:block;width:100%;font-size:16px;font-weight:400;margin-top:5px}
+textarea{resize:vertical}
+.bar>*{flex:1;text-align:center}
+.bar{margin:16px 0}
+summary{cursor:pointer;font-size:14px;margin-top:15px}
+details a{padding:0;border:none;text-decoration:underline}
+#notice,#error{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+#notice:empty,#error:empty{display:none}
+nav{flex-wrap:wrap;margin:18px 0}
+nav button{flex:auto;padding:10px 6px}
+.row{border-radius:17px;margin:10px 0;padding:12px}
+.row button:first-child{flex:1;min-width:0;overflow-wrap:anywhere;text-align:left;border:0;background:none;padding:6px}
+.row button:first-child:hover{text-decoration:underline}
+.row small{font-weight:400;margin-top:3px}
+#filters input{flex:2;min-width:0}
+#filters select{min-width:100px}
+#filters>*{text-align:left}
+dialog{width:min(460px,95%);border-radius:22px;color:inherit;padding:24px}
+dialog::backdrop{background:#102a24a1}
+#drop{border:none;text-decoration:underline}
+@media(max-width:680px){
+#entry{grid-template-columns:1fr}
+#art{height:155px}
+main{padding-top:16px}
+header{margin-bottom:18px}
+header strong{font-size:20px}
+header button,nav button,.row button{font-size:14px;padding:10px 8px}
+nav{gap:5px}
+.row{padding:8px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#205741"/><path fill="#f8d694" d="M18 28V20Q7 20 7 10Q16 10 18 18Q18 7 29 7Q29 19 20 20V28Z"/></svg>
+<strong>Garden</strong><small id="brand">Jiv 2027</small>
+<button id="refresh" hidden>Refresh</button><button id="lock" hidden>Lock</button>
+</header>
+<p role="status" id="notice"></p>
+<section id="entry">
+<svg id="art" viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#aed5ce"/><stop offset=".54" stop-color="#ffe5b4"/></linearGradient>
+<g id="flower"><path stroke="#a2bd7a" stroke-width="3" d="M0 0Q8 40 0 85"/><path fill="#91b470" d="M4 51Q-25 42 -21 24Q3 28 4 51M5 65Q29 58 26 39Q8 43 5 65"/><path fill="currentColor" d="M0-8C-17-34-28-5-10 0C-36 13-9 27 0 10C11 34 30 10 10 1C32-14 9-28 0-8"/><circle r="6" fill="#f9bd50"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H400V520H0Z"/>
+<circle cx="274" cy="167" r="61" fill="#fff3c8"/>
+<path stroke="#355b51" stroke-width="2" fill="none" d="M84 139q10-3 17 6q5-10 16-11M135 108q7-2 12 5q4-8 12-8"/>
+<path fill="#88aba0" d="M0 229Q79 165 195 230T400 188V520H0Z"/>
+<path fill="#548775" d="M0 310Q235 199 400 250V520H0Z"/>
+<path fill="#bccc81" d="M0 248Q133 231 400 345V520H0Z"/>
+<path fill="#ffe4aa" d="M220 285Q380 309 209 362T268 520H85Q-29 411 172 357T220 285"/>
+<path fill="#fff1cc" d="M126 287V235L174 199L222 236V287Z"/>
+<path fill="#ae5034" d="M110 240L174 188L239 240H220L174 204L128 240Z"/>
+<path fill="#254e40" d="M164 287V256Q174 242 184 256V287Z"/>
+<path fill="#ecab48" stroke="#805737" stroke-width="3" d="M137 251h14v17h-14zM196 251h14v17h-14z"/>
+<g fill="#235644"><ellipse cx="87" cy="226" rx="22" ry="69"/><ellipse cx="48" cy="245" rx="18" ry="55"/><ellipse cx="347" cy="252" rx="27" ry="80"/></g>
+<path fill="#387056" d="M0 319Q136 314 181 366Q28 425 191 520H0ZM400 301Q350 302 264 368L195 520H400Z"/>
+<path fill="#194937" d="M0 381Q115 391 166 520H0ZM400 354Q244 364 181 520H400Z"/>
+<use href="#flower" transform="translate(30 368) rotate(-12)" color="#fff9dd"/>
+<use href="#flower" transform="translate(94 402) rotate(16)" color="#fc9572"/>
+<use href="#flower" transform="translate(50 473) scale(1.4)" color="#f7ce65"/>
+<use href="#flower" transform="translate(320 405) rotate(-19)" color="#ff9871"/>
+<use href="#flower" transform="translate(373 369) scale(.7)" color="#fff9dd"/>
+<use href="#flower" transform="translate(267 461) scale(1.3)" color="#fff9dd"/>
+<use href="#flower" transform="translate(370 473)" color="#f7ce65"/>
+</svg>
+<form id="login" autocomplete="off">
+<h1>Open your lists</h1>
+<p>Connect to your private GitHub files. Your to-dos, quests, challenges and ideas live there.</p>
+<p>Choose <b>Only select repositories</b> and select <b>jiv2027</b> only. Give <b>Contents</b> read and write access.</p>
+<label>Fine-grained GitHub key<input id="key" type="password" required autocomplete="off" spellcheck="false" autocapitalize="none"></label>
+<div class="bar"><a href="https://github.com/settings/personal-access-tokens/new?name=Garden%20lists&amp;target_name=jivtesh&amp;expires_in=30&amp;contents=write" target="_blank" rel="noopener noreferrer">Make a key ↗</a><button class="primary">Connect</button></div>
+<small>Garden keeps your key in this tab’s memory. Lock or reload to clear it.</small>
+<details><summary>How do I revoke a key?</summary><p>Delete it in <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener noreferrer">GitHub settings</a>. Lock other apps separately. Browser storage can be read by scripts on the same site.</p></details>
+</form>
+</section>
+<section id="lists" hidden>
+<small id="date"></small>
+<div class="bar"><h1 style="text-align:left;flex:3;margin:0">Your lists</h1><button class="primary" id="add">＋ Add</button></div>
+<nav aria-label="Lists"></nav>
+<div class="bar" id="filters"><input type="search" id="search" aria-label="Search this list" placeholder="Search this list"><select id="status" aria-label="Status"><option value="open">Open</option><option value="done">Done</option><option value="dropped">Dropped</option></select></div>
+<div id="rows"></div>
+</section>
+<dialog id="editor"><form id="edit"><h2></h2><div id="fields"></div><p id="error" role="alert"></p>
+<div class="bar"><button type="button" id="cancel">Cancel</button><button class="primary">Save</button></div>
+<button type="button" id="drop">Let go</button></form></dialog>
+</main>
+<script>
+(() => {
+"use strict";
+const APP_VERSION = "1.0";
+if (window.top !== window.self) { document.body.replaceChildren(); return; }
+const $ = s => document.querySelector(s);
+const names = {todos:"To-dos", quests:"Quests", challenges:"Challenges", ideas:"Ideas"};
+const singular = {todos:"to-do", quests:"quest", challenges:"challenge", ideas:"idea"};
+const files = [...Object.keys(names), "log", "rooms"];
+const today = () => new Date().toLocaleDateString("sv-SE");
+const title = row => row.idea || row.title || "";
+const active = row => row.status || "open";
+const dialog = $("#editor");
+let session, snapshot, busy = false, list = "todos";
+
+function csv(text) {
+  // Keep raw records and their individual terminators, even around multiline fields.
+  const records = [];
+  let start = 0, fields = [], value = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"') {
+      if (quoted && text[i+1] === '"') { value += c; i++; }
+      else quoted = !quoted;
+    } else if (!quoted && c === ",") {
+      fields.push(value); value = "";
+    } else if (!quoted && (c === "\n" || c === "\r")) {
+      if (c === "\r" && text[i+1] === "\n") i++;
+      records.push({raw:text.slice(start,i+1), fields:[...fields,value]});
+      start = i+1; fields = []; value = "";
+    } else value += c;
+  }
+  if (start < text.length) records.push({raw:text.slice(start), fields:[...fields,value]});
+  if (quoted || !records.length) throw Error("Check the CSV format.");
+  const header = records.shift(), keys = header.fields;
+  keys[0] = keys[0].replace(/^\uFEFF/, "");
+  if (new Set(keys).size !== keys.length || keys.includes("")) throw Error("Check the CSV header.");
+  const eol = header.raw.match(/\r\n$|[\r\n]$/)?.[0] || "\n";
+  const rows = [];
+  for (const rec of records) {
+    if (!rec.raw.trim()) continue;
+    if (rec.fields.length > keys.length) throw Error("A CSV row has extra fields.");
+    rec.row = Object.fromEntries(keys.map((key,i) => [key,rec.fields[i] ?? ""]));
+    rows.push(rec.row);
+  }
+  return {rows, write(patch, target) {
+    const extra = Object.keys(patch).filter(k => !keys.includes(k));
+    const line = [...keys,...extra].map(k => {
+      const v = String(patch[k] ?? target?.[k] ?? "");
+      return /[",\r\n]/.test(v) ? '"' + v.replaceAll('"','""') + '"' : v;
+    }).join(",");
+    if (extra.length && keys.includes("item_id") && keys.includes("action")) throw Error("Check the log header before saving.");
+    const head = header.raw.replace(/[\r\n]+$/, "") + extra.map(k => ","+k).join("") + (header.raw.match(/[\r\n]+$/)?.[0] || "");
+    const result = head + records.map(rec => target && rec.row === target ?
+      line + (rec.raw.match(/[\r\n]+$/)?.[0] || "") : rec.raw).join("");
+    return target ? result : result + (/[\r\n]$/.test(result) ? "" : eol) + line + eol;
+  }};
+}
+
+function connect(token) {
+  const controller = new AbortController();
+  async function api(path, method="GET", body) {
+    const res = await fetch("https://api.github.com/repos/jivtesh/jiv2027/git/"+path, {
+      method, redirect:"error", credentials:"omit", cache:"no-store",
+      signal:AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]),
+      headers:{Authorization:"Bearer "+token, Accept:"application/vnd.github+json",
+        ...(body ? {"Content-Type":"application/json"} : {})},
+      body:body && JSON.stringify(body)
+    });
+    if (!res.ok) throw Object.assign(Error("GitHub returned "+res.status+". Check your key and repository access."), {status:res.status});
+    return res.json();
+  }
+  async function read(previous) {
+    const head = (await api("ref/heads/main")).object.sha;
+    if (previous?.head === head) return previous;
+    const tree = (await api("commits/"+head)).tree.sha;
+    const entries = (await api("trees/"+tree+"?recursive=1")).tree;
+    const data = {head,tree};
+    await Promise.all(files.map(async f => {
+      const entry = entries.find(e => e.path === "data/"+f+".csv" && e.type === "blob");
+      if (!entry) throw Error("Missing "+f+".csv.");
+      if (previous?.[f].sha === entry.sha) { data[f] = previous[f]; return; }
+      const blob = await api("blobs/"+entry.sha);
+      const bytes = Uint8Array.from(atob(blob.content), c => c.charCodeAt(0));
+      data[f] = {...csv(new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(bytes)), sha:entry.sha};
+    }));
+    return data;
+  }
+  async function save(message, apply) {
+    let base = snapshot;
+    for (let retry=0; retry<4; retry++) {
+      base = await read(base);
+      const changes = apply(base);
+      const tree = Object.entries(changes).map(([f,content]) => ({path:"data/"+f+".csv",type:"blob",mode:"100644",content}));
+      const next = await api("trees","POST",{base_tree:base.tree,tree});
+      const commit = await api("commits","POST",{message,tree:next.sha,parents:[base.head]});
+      try {
+        await api("refs/heads/main","PATCH",{sha:commit.sha,force:false});
+      } catch (e) {
+        if ([409,422].includes(e.status)) continue;
+        throw Error("Save uncertain. Lock and reconnect to check before trying again.");
+      }
+      const result = {...base,head:commit.sha,tree:next.sha};
+      for (const [f,text] of Object.entries(changes)) result[f] = csv(text);
+      return result;
+    }
+    throw Error("The lists are busy. Refresh and try again.");
+  }
+  return {read,save,close(){token="";controller.abort();}};
+}
+
+function nextId(data) {
+  const used = new Set(Object.keys(names).flatMap(f => data[f].rows.map(r=>r.id)));
+  for (let n=1;;n++) {
+    let suffix = "";
+    for (let i=n;i;i=Math.floor((i-1)/26)) suffix = String.fromCharCode(97+(i-1)%26)+suffix;
+    const id = today().replaceAll("-","")+suffix;
+    if (!used.has(id)) return id;
+  }
+}
+
+function counted(data,row,f) {
+  return data.log.rows.some(l => l.date === today() && l.item_id === row.id && l.action === "done" &&
+    (f !== "challenges" || l.item === title(row)+": "+row.small_step));
+}
+
+function change(data,f,original,patch,done) {
+  const table = data[f];
+  if (!original) return {[f]:table.write({...patch,id:nextId(data),status:"open",added:today(),from:"codex"})};
+  const matches = table.rows.filter(r=>r.id===original.id);
+  const row = matches[0];
+  const guard = ["status",...Object.keys(patch)];
+  if (done || patch.status) guard.push("title","idea","small_step");
+  if (!original.id || matches.length !== 1 || guard.some(k=>(row[k]??"") !== (original[k]??"")))
+    throw Error("This item changed elsewhere. Cancel and refresh before editing again.");
+  const changes = {};
+  if (done) {
+    if (["todos","ideas"].includes(f)) patch = {status:"done",done_on:today()};
+    else if (counted(data,row,f)) throw Error("Already counted today. Refresh your lists.");
+    const item = title(row)+(f==="challenges" ? ": "+row.small_step : "");
+    changes.log = data.log.write({date:today(),time:new Date().toTimeString().slice(0,5),item_id:row.id,item,action:"done"});
+  }
+  if (Object.keys(patch).length) changes[f] = table.write(patch,row);
+  return changes;
+}
+
+function lock() {
+  session?.close(); session = snapshot = null; busy = false;
+  dialog.close(); $("#edit").onsubmit = $("#drop").onclick = null;
+  for (const s of ["#rows","#fields","nav","#notice","#error"]) $(s).replaceChildren();
+  $("#search").value = $("#key").value = "";
+  $("#lists").hidden = $("#refresh").hidden = $("#lock").hidden = true;
+  $("#entry").hidden = $("#brand").hidden = false;
+  $("#login button").disabled = false;
+  $("#lists").inert = $("#edit").inert = false;
+}
+$("#lock").onclick = lock;
+window.addEventListener("pagehide",lock);
+dialog.oncancel = e => {if (busy) e.preventDefault();};
+
+async function run(message,apply,adding=false) {
+  if (busy || !session) return;
+  const current = session;
+  busy = true;
+  $("#lists").inert = $("#edit").inert = $("#login button").disabled = true;
+  $("#notice").textContent = apply ? "Saving…" : "Checking GitHub…";
+  $("#error").textContent = apply ? "Saving…" : "";
+  try {
+    const data = await (apply ? current.save(message,apply) : current.read(snapshot));
+    if (current !== session) return;
+    if (adding) {
+      $("#status").value = "open"; $("#search").value = "";
+    }
+    snapshot = data;
+    dialog.close();
+    $("#entry").hidden = $("#brand").hidden = true;
+    $("#lists").hidden = $("#refresh").hidden = $("#lock").hidden = false;
+    $("#notice").textContent = apply ? "Saved to GitHub." : "";
+    render();
+  } catch (e) {
+    if (current !== session) return;
+    if (!snapshot) lock();
+    $("#notice").textContent = "";
+    $(dialog.open ? "#error" : "#notice").textContent = e.constructor === Error ? e.message : "Connection interrupted. Check GitHub and refresh.";
+  } finally {
+    if (current === session) {
+      busy = false;
+      $("#lists").inert = $("#edit").inert = $("#login button").disabled = false;
+    }
+  }
+}
+$("#login").onsubmit = e => {
+  e.preventDefault();
+  if (busy) return;
+  session = connect($("#key").value.trim());
+  $("#key").value = "";
+  $("#lock").hidden = false;
+  run();
+};
+$("#refresh").onclick = () => run();
+setInterval(()=>{if (!document.hidden && snapshot && !dialog.open && !busy && !$("#notice").textContent.includes("uncertain")) run();},60000);
+
+function add(parent,tag,text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  parent.append(node);
+  return node;
+}
+function render() {
+  $("#date").textContent = new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+  $("nav").replaceChildren();
+  for (const [f,label] of Object.entries(names)) {
+    const b = add($("nav"),"button",label);
+    b.setAttribute("aria-pressed",String(f===list));
+    b.onclick = () => {
+      list = f; $("#status").value = "open"; $("#search").value = ""; render();
+    };
+  }
+  const container = $("#rows"), f = list;
+  container.replaceChildren();
+  for (const r of snapshot[f].rows) {
+    if (active(r)!==$("#status").value || !Object.values(r).join(" ").toLowerCase().includes($("#search").value.trim().toLowerCase())) continue;
+    const box = add(container,"article","");
+    box.className = "row";
+    const open = add(box,"button",title(r));
+    open.onclick = () => edit(f,r);
+    const mins = r.minutes || r.step_minutes;
+    const meta = [r.small_step || r.next_step,r.room,r.when,mins && mins+" min"+(r.minutes_from && r.minutes_from!=="jiv"?" (guess)":""),r.times_per_week && r.times_per_week+" per week"].filter(Boolean);
+    if (meta.length) add(open,"small",meta.join(" · "));
+    if (active(r)!=="open") continue;
+    const repeat = ["quests","challenges"].includes(f);
+    const countedToday = repeat && counted(snapshot,r,f);
+    const done = add(box,"button",countedToday?"✓ Today":f==="quests"?"Done today":f==="challenges"?"Step done":"Done");
+    done.disabled = countedToday;
+    done.onclick = () => run("Done: "+title(r), data=>change(data,f,r,{},true));
+  }
+  if (!container.childElementCount) add(container,"p","Nothing here. Try another list or add something.");
+}
+$("#search").oninput = $("#status").onchange = render;
+$("#add").onclick = () => edit(list);
+$("#cancel").onclick = () => dialog.close();
+
+function edit(f,r) {
+  $("h2").textContent = (r?"Edit ":"Add ")+singular[f];
+  $("#error").textContent = "";
+  const fields = $("#fields"), controls = [];
+  fields.replaceChildren();
+  function field(key,label,type="text",initial="") {
+    const el = add(add(fields,"label",label),type==="area"?"textarea":type==="room"?"select":"input","");
+    if (type==="room") {
+      for (const name of new Set(["",...snapshot.rooms.rows.map(row=>row.name),r?.room || ""]))
+        el.add(new Option(name || "No room",name));
+    } else if (type==="number") {el.type="number";el.min=1;}
+    el.name=key;
+    el.value=r?.[key] ?? initial;
+    controls.push([el,el.value]);
+    return el;
+  }
+  const name = field(f==="ideas"?"idea":"title","Title","area");
+  name.required = true;
+  field("room","Room","room");
+  if (f==="quests") {
+    const target = field("times_per_week","Times per week","number","1");
+    target.max=7; target.required=true;
+  }
+  if (f==="challenges") {
+    field("in_the_way","What’s in the way?","area");
+    field("small_step","Small step").required=true;
+  }
+  if (f==="ideas") field("next_step","First step");
+  field(f==="challenges"?"step_minutes":"minutes","Minutes","number");
+  field("notes","Notes","area");
+  const drop = $("#drop");
+  drop.hidden = !r || active(r)!=="open";
+  drop.textContent = "Let go";
+  drop.onclick = () => {
+    if (drop.textContent==="Let go") {drop.textContent="Move to dropped?"; return;}
+    run("Drop "+singular[f]+": "+title(r), data=>change(data,f,r,{status:"dropped"}));
+  };
+  $("#edit").onsubmit = e => {
+    e.preventDefault();
+    const patch = {};
+    for (const [el,old] of controls) {
+      if (el.required && !el.value.trim()) {el.focus();return;}
+      if (r ? el.value!==old : el.value!=="") patch[el.name]=el.value.trim();
+    }
+    if (!Object.keys(patch).length) {dialog.close();return;}
+    if ("minutes" in patch) patch.minutes_from = patch.minutes ? "jiv" : "";
+    if ("small_step" in patch) patch.step_from = "jiv";
+    run((r?"Edit ":"Add ")+singular[f]+": "+name.value.trim(),data=>change(data,f,r,patch),!r);
+  };
+  dialog.showModal();
+}
+})();
+</script>
+</body>
+</html>
