@@ -1,0 +1,1315 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f5f2fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121120" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jiv 2027">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Jiv 2027</title>
+<style>
+:root{
+  --bg:#f5f2fb;--bg2:#fff5ec;--card:#fff;--ink:#1e1b2e;--muted:#6d6a80;--line:#ebe7f4;--soft:#f3f0fa;
+  --accent:#6b4ef6;--accent2:#ff7a59;--good:#1f9d6a;--warm:#ffd36b;
+  --shadow:0 8px 28px rgba(46,30,110,.08),0 1px 2px rgba(46,30,110,.06);
+  --r:22px;--rs:14px;--status-bar-color:#f5f2fb;color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{--bg:#121120;--bg2:#171329;--card:#1d1a30;--ink:#f3f1ff;--muted:#a6a2bd;--line:#2d2947;--soft:#26223d;--accent:#8f78ff;--shadow:0 8px 28px rgba(0,0,0,.35);--status-bar-color:#121120}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%) fixed;min-height:100vh;-webkit-tap-highlight-color:transparent;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
+.ic{width:1.25em;height:1.25em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.25em;flex:none}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.01em}
+.logo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px;background:conic-gradient(from 210deg,#6b4ef6,#e8507a,#ff9f43,#3aa655,#2b9fd8,#6b4ef6);box-shadow:0 4px 14px rgba(107,78,246,.35)}
+.dtabs{display:none;gap:4px;margin-left:12px}
+.dtabs button,.seg button{padding:8px 14px;border-radius:999px;font-weight:600;color:var(--muted)}
+.dtabs button[aria-selected=true],.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.sync{margin-left:auto;display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:var(--card);box-shadow:var(--shadow);font-size:13px;font-weight:600;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--good)}
+.sync.saving .dot{background:var(--accent);animation:pulse 1s infinite}
+.sync.off .dot{background:#d9a400}.sync.err .dot{background:#e8507a}
+@keyframes pulse{50%{opacity:.3}}
+main{max-width:1120px;margin:0 auto;padding:6px 14px 24px}
+.grid{display:grid;gap:14px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+h1,h2,h3{margin:0;letter-spacing:-.01em}
+h2{font-size:17px;font-weight:750;display:flex;align-items:center;gap:8px}
+h2 small{margin-left:auto;font-size:13px;font-weight:500;color:var(--muted)}
+.muted{color:var(--muted)}.small{font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 35%,transparent)}
+.btn.ghost{background:var(--soft);color:var(--ink);box-shadow:none}
+.btn.sm{padding:7px 12px;font-size:13px}
+.btn.good{background:var(--good);box-shadow:0 4px 14px rgba(31,157,106,.3)}
+.btn:disabled{opacity:.45;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:7px 12px;border-radius:999px;background:var(--soft);font-size:13px;font-weight:600;border:1.5px solid transparent}
+.chip[aria-pressed=true]{background:color-mix(in srgb,var(--c,var(--accent)) 16%,var(--card));border-color:var(--c,var(--accent));color:var(--ink)}
+.chip.dash{border-style:dashed;border-color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--c,#888) 15%,transparent);color:color-mix(in srgb,var(--c,#888) 75%,var(--ink))}
+.pill.time{background:var(--soft);color:var(--ink)}
+.pill.guess{background:transparent;border:1.5px dashed var(--muted);color:var(--muted)}
+.rdot{width:10px;height:10px;border-radius:50%;background:var(--c,#999);flex:none}
+/* hero */
+.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(125deg,#6b4ef6 0%,#b04fd8 45%,#ff7a59 100%);border-radius:28px;padding:20px 20px 16px;box-shadow:0 14px 40px rgba(107,78,246,.3)}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 65%)}
+.hello{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.hdate{opacity:.85;font-weight:500}
+.count{position:absolute;right:18px;top:16px;text-align:center;line-height:1}
+.count b{display:block;font-size:40px;font-weight:900;letter-spacing:-.03em}
+.count span{font-size:12px;font-weight:600;opacity:.9}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;position:relative;z-index:1}
+.stat{background:rgba(255,255,255,.16);border-radius:16px;padding:10px;text-align:left;color:#fff}
+.stat b{display:block;font-size:22px;font-weight:850}
+.stat span{font-size:12px;opacity:.92;line-height:1.25;display:block}
+/* check-in */
+.energies{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 10px}
+.en{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px;border-radius:18px;background:var(--soft);font-weight:700;font-size:13px;border:2px solid transparent;transition:transform .15s}
+.en .ic{width:26px;height:26px}
+.en[aria-pressed=true]{background:color-mix(in srgb,var(--c) 18%,var(--card));border-color:var(--c);transform:translateY(-2px)}
+.en small{font-weight:500;color:var(--muted);font-size:11px;text-align:center;line-height:1.2}
+.offers{display:grid;gap:10px;margin-top:14px}
+.offer{display:flex;gap:12px;align-items:center;padding:12px;border-radius:18px;background:var(--soft);border-left:6px solid var(--c,#999)}
+.offer .ot{flex:1;min-width:0}
+.offer .ot b{display:block;font-size:15px}
+.offer .acts{display:flex;gap:6px}
+.round{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--card);box-shadow:var(--shadow)}
+.round.go{background:var(--good);color:#fff}
+.rest{border-left-color:#5b5fe0;background:linear-gradient(120deg,color-mix(in srgb,#5b5fe0 14%,var(--card)),var(--soft))}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(6px)}}
+/* house */
+.house{background:linear-gradient(180deg,#171338 0%,#2a2163 70%,#3b2c7a 100%);color:#fff;overflow:hidden;position:relative}
+.house h2 small{color:#cfc8ff}
+.house .hs{display:block;width:100%;height:auto;max-width:460px;margin:0 auto}
+.win{cursor:pointer}
+.win:focus{outline:none}.win:focus .frame{stroke:#fff;stroke-width:3}
+.twinkle{animation:tw 3s infinite ease-in-out}
+@keyframes tw{50%{opacity:.25}}
+.treat{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:#e6e1ff}
+.tbar{flex:1;height:8px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}
+.tbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd36b,#ff9f43);border-radius:9px}
+/* cloud */
+.cloud{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;padding:14px 4px 6px}
+.cw{font-weight:850;letter-spacing:-.02em;color:var(--c);line-height:1.1;padding:2px 4px;border-radius:10px;transition:transform .15s}
+.cw:hover{transform:scale(1.06)}
+.cw small{display:block;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0}
+/* surprise */
+.flip{perspective:900px;margin-top:12px}
+.flipin{position:relative;min-height:120px;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .flipin{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.front{background:repeating-linear-gradient(45deg,#ff7a59,#ff7a59 12px,#ff9475 12px,#ff9475 24px);color:#fff;font-weight:800;font-size:18px;cursor:pointer}
+.face.back{background:var(--soft);transform:rotateY(180deg);font-weight:700;font-size:17px}
+/* time map */
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--soft)}
+.bigline{font-size:30px;font-weight:900;letter-spacing:-.02em;margin:12px 0 2px}
+.bigline span{font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0}
+.tm{position:relative;height:min(68vh,560px);margin-top:12px;border-radius:16px;overflow:hidden}
+.tm-room{position:absolute;border-radius:14px;background:color-mix(in srgb,var(--c) 14%,var(--card))}
+.tm-rl{position:absolute;left:9px;top:4px;right:6px;font-size:12px;font-weight:800;color:color-mix(in srgb,var(--c) 80%,var(--ink));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile{position:absolute;border-radius:10px;background:color-mix(in srgb,var(--c) 70%,#fff);color:#fff;text-align:left;padding:6px 7px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;transition:filter .15s,transform .15s;text-shadow:0 1px 2px rgba(0,0,0,.18)}
+@media (prefers-color-scheme:dark){.tile{background:color-mix(in srgb,var(--c) 72%,#000)}}
+.tile:hover{filter:brightness(1.07);transform:scale(.985)}
+.tile.guess{outline:2px dashed rgba(255,255,255,.75);outline-offset:-5px}
+.tile.notime{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--c) 45%,#fff),color-mix(in srgb,var(--c) 45%,#fff) 8px,color-mix(in srgb,var(--c) 55%,#fff) 8px,color-mix(in srgb,var(--c) 55%,#fff) 16px)}
+.tt{font-size:12.5px;font-weight:700;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tv{font-size:12px;font-weight:800;opacity:.95}
+.bars{display:grid;gap:8px;margin-top:16px}
+.brow{display:grid;grid-template-columns:110px 1fr 64px;align-items:center;gap:10px;font-size:13px;font-weight:600}
+.brow .track{height:12px;border-radius:9px;background:var(--soft);overflow:hidden}
+.brow .track i{display:block;height:100%;border-radius:9px;background:var(--c)}
+.brow .v{text-align:right;color:var(--muted)}
+.note{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--accent) 9%,var(--card));margin-top:12px;font-size:14px}
+.note .btn{margin-left:auto}
+/* plan */
+.lanes{display:grid;gap:12px}
+.lane{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 14px 10px;min-height:70px}
+.lane.drop{outline:3px dashed var(--accent);outline-offset:-3px}
+.lhead{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.lhead b{font-size:16px}.lhead span{color:var(--muted);font-size:13px;margin-left:auto}
+.lbar{height:6px;border-radius:9px;background:var(--soft);overflow:hidden;margin-bottom:8px}
+.lbar i{display:block;height:100%;background:var(--accent);border-radius:9px}
+.lbar.full i{background:var(--accent2)}
+.it{display:flex;align-items:center;gap:10px;width:100%;padding:9px 8px;border-radius:12px;text-align:left}
+.it:hover{background:var(--soft)}
+.it .tl{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.empty{color:var(--muted);font-size:13px;padding:4px 8px 8px}
+.evening .picks{display:grid;gap:8px;margin-top:12px}
+.stepper{display:inline-flex;align-items:center;gap:10px;font-weight:700}
+.stepper button{width:34px;height:34px;border-radius:50%;background:var(--soft);font-size:18px;font-weight:800}
+/* ideas */
+.add-idea{display:flex;gap:8px;align-items:center}
+.add-idea input{flex:1}
+.field,.add-idea input,textarea{width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);outline:none}
+.field:focus,textarea:focus,.add-idea input:focus{border-color:var(--accent)}
+.icards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.icard{display:flex;flex-direction:column;gap:10px;border-top:6px solid var(--c,#c9c3e6)}
+.icard .x{font-size:18px;font-weight:750;line-height:1.3}
+.icard .nx{font-size:14px;color:var(--muted)}
+.icard .nx b{color:var(--ink)}
+.icard .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+/* nav */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.bnav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--muted);padding:4px 0}
+.bnav button .ic{width:24px;height:24px}
+.bnav button[aria-selected=true]{color:var(--accent)}
+.fab{width:58px;height:58px;margin:-26px auto 0;border-radius:20px;background:linear-gradient(135deg,#6b4ef6,#e8507a);color:#fff!important;display:grid!important;place-items:center;box-shadow:0 10px 26px rgba(107,78,246,.45)}
+.fab .ic{width:28px!important;height:28px!important;stroke-width:2.6}
+/* sheet */
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(18,12,40,.45);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--card);border-radius:26px 26px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));animation:up .25s ease;display:grid;gap:14px}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:2px auto 0}
+.shead{display:flex;align-items:center;gap:8px}
+.shead .x{margin-left:auto}
+.lbl{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+.title-in{font-size:20px;font-weight:750;resize:none;border-color:transparent;padding:6px 8px;margin:0 -8px;background:transparent}
+.title-in:focus{border-color:var(--line);background:var(--card)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.meta{font-size:12px;color:var(--muted)}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@keyframes fade{from{opacity:0}}
+/* deck */
+.deck{position:fixed;inset:0;z-index:60;background:linear-gradient(160deg,var(--bg),var(--bg2));display:flex;flex-direction:column;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));animation:fade .2s;overflow:auto}
+.dtop{width:100%;max-width:520px;display:flex;align-items:center;gap:12px}
+.dprog{flex:1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.dprog i{display:block;height:100%;background:linear-gradient(90deg,#6b4ef6,#e8507a);transition:width .3s}
+.dcard{width:100%;max-width:520px;margin-top:18px;background:var(--card);border-radius:28px;box-shadow:0 18px 50px rgba(46,30,110,.18);padding:22px;display:grid;gap:16px;border-top:8px solid var(--c,#999);touch-action:pan-y;user-select:none;transition:transform .25s,opacity .25s}
+.dcard h2{font-size:24px;line-height:1.2;font-weight:850;display:block}
+.dcard.out-r{transform:translateX(120%) rotate(12deg);opacity:0}
+.dcard.out-l{transform:translateX(-120%) rotate(-12deg);opacity:0}
+.whens{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.whens button{padding:12px 6px;border-radius:16px;background:var(--soft);font-weight:750;font-size:14px;border:2px solid transparent}
+.whens button[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+.whens button.tonight{background:color-mix(in srgb,#ff9f43 22%,var(--card))}
+.hint{color:var(--muted);font-size:13px;margin-top:12px;text-align:center}
+.sum{display:grid;gap:8px;margin-top:6px}
+.sum div{display:flex;justify-content:space-between;padding:10px 14px;border-radius:14px;background:var(--soft);font-weight:650}
+/* toast + fx */
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;display:grid;gap:8px;width:min(92vw,460px);pointer-events:none}
+.toast{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#1e1b2e;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;font-weight:600;pointer-events:auto;animation:up .25s}
+.toast button,.toast a{margin-left:auto;color:#ffd36b;font-weight:800;text-decoration:none;white-space:nowrap}
+.bit{position:fixed;z-index:90;width:9px;height:14px;border-radius:3px;pointer-events:none;animation:conf 1.1s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes conf{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
+/* setup */
+.setup{max-width:520px;margin:6vh auto 0;padding:0 16px;display:grid;gap:16px}
+.setup .logo{width:64px;height:64px;border-radius:20px;font-size:26px}
+.setup h1{font-size:30px;font-weight:900}
+.setup ol{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+.setup li{counter-increment:s;display:grid;gap:10px}
+.setup li:before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800}
+.check{display:flex;gap:8px;align-items:center;font-size:14px}
+.err{color:#d23b5f;font-weight:700;font-size:14px}
+.hist{display:grid;gap:6px}
+.hist a{display:flex;gap:10px;padding:9px 10px;border-radius:12px;background:var(--soft);text-decoration:none;color:var(--ink);font-size:14px}
+.hist a span{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+.skel{height:120px;border-radius:var(--r);background:linear-gradient(90deg,var(--soft),var(--card),var(--soft));background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media (min-width:900px){
+  body{padding-bottom:30px}
+  .dtabs{display:flex}
+  .bnav{display:none}
+  .deskfab{display:grid!important}
+  .now{grid-template-columns:1.1fr .9fr}
+  .now .hero{grid-column:1/-1}
+  .lanes{grid-template-columns:repeat(3,1fr)}
+  .lane.wide{grid-column:1/-1}
+  .scrim{align-items:center}
+  .sheet{border-radius:26px}
+  #toast{bottom:28px}
+}
+.deskfab{display:none;position:fixed;right:28px;bottom:28px;z-index:30;width:62px;height:62px;border-radius:22px;background:linear-gradient(135deg,#6b4ef6,#e8507a);color:#fff;place-items:center;box-shadow:0 10px 26px rgba(107,78,246,.45)}
+.deskfab .ic{width:30px;height:30px;stroke-width:2.6}
+@media (max-width:420px){.hello{font-size:21px}.count b{font-size:34px}.stat b{font-size:19px}.en{font-size:12px}.brow{grid-template-columns:86px 1fr 56px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">27</span><span>Jiv 2027</span></div>
+  <nav class="dtabs" id="dtabs" role="tablist"></nav>
+  <button class="sync" id="sync" data-act="sync" hidden><span class="dot"></span><span id="syncText">Saved</span></button>
+</header>
+<main id="main"></main>
+<nav class="bnav" id="bnav" hidden></nav>
+<button class="deskfab" id="deskfab" data-act="add" aria-label="Add something" hidden></button>
+<div id="layer"></div>
+<div id="toast" aria-live="polite"></div>
+<script>
+"use strict";
+const APP_VERSION = "1.0";
+const API = "https://api.github.com";
+const FILES = ["rooms","quests","todos","ideas","challenges","checkins","log","surprises","settings"];
+const FILE_OF = {todo:"todos", quest:"quests", idea:"ideas", challenge:"challenges"};
+const KIND_NAME = {todo:"To-do", quest:"Quest", idea:"Idea", challenge:"Big quest"};
+const HEADERS = {
+  rooms:["id","name"],
+  quests:["id","title","room","times_per_week","status","minutes","from","added"],
+  todos:["id","title","room","status","done_on","minutes","wish","from","added"],
+  ideas:["id","idea","room","added"],
+  challenges:["id","title","in_the_way","small_step","step_minutes","step_from","status","added"],
+  checkins:["date","energy","minutes","offered"],
+  log:["date","time","item_id","item","action"],
+  surprises:["surprise"],
+  settings:["key","value"]
+};
+const ROOM_COLORS = {love:"#e8507a",kids:"#f28c28",family:"#d9a400",friends:"#12a594",purpose:"#5b5fe0",play:"#a259d9",growth:"#3aa655",self:"#2b9fd8",work:"#3f6fbf",base:"#8c7f70"};
+const PALETTE = Object.values(ROOM_COLORS);
+const ENERGY = [
+  {id:"focus",name:"Focused",cap:"I can go deep",icon:"focus",c:"#5b5fe0"},
+  {id:"make",name:"Creative",cap:"I want to make something",icon:"make",c:"#a259d9"},
+  {id:"close",name:"Closure",cap:"Help me finish",icon:"close",c:"#1f9d6a"},
+  {id:"low",name:"Low energy",cap:"Keep it gentle",icon:"low",c:"#2b9fd8"}
+];
+const WHENS = [
+  {id:"tonight",name:"Tonight"},{id:"week",name:"This week"},{id:"next",name:"Next week"},
+  {id:"after",name:"Week after"},{id:"later",name:"Later"},{id:"someday",name:"Someday"}
+];
+const LANE_NAME = {tonight:"Tonight",week:"This week",next:"Next week",after:"Week after",later:"Later",someday:"Someday",none:"Not planned yet"};
+const TIME_CHIPS = [5,10,15,30,45,60,90,120,180,240];
+const K = {cfg:"jiv27.cfg", cache:"jiv27.cache", queue:"jiv27.queue", ui:"jiv27.ui", mine:"jiv27.mine"};
+
+const ICONS = {
+  now:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  plan:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  ideas:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  share:'<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  focus:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+  make:'<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/>',
+  close:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+  low:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  later:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  skip:'<path d="M18 6L6 18M6 6l12 12"/>',
+  history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+  gift:'<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.5S15 8 12 8z"/>',
+  flame:'<path d="M12 21c4 0 7-2.7 7-6.5 0-3.5-2.5-5.5-4-8-.5 2-1.5 3-3 3.5.5-3-1-6-4-7 .5 3-4 6-4 11.5C4 18.3 8 21 12 21z"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.7L20 8"/><path d="M20 3v5h-5"/>',
+  wand:'<path d="M4 20L15 9M14 4v3M19 9h3M17.5 5.5l2-2M12 6.5l-1-1"/>',
+  cards:'<rect x="6" y="3" width="12" height="18" rx="3"/><path d="M3 7v11a3 3 0 0 0 3 3M21 7v11a3 3 0 0 1-3 3"/>',
+  repo:'<path d="M5 4a2 2 0 0 1 2-2h12v17H7a2 2 0 0 0-2 2zM5 21a2 2 0 0 0 2 1h12M9 7h6"/>'
+};
+const ic = (n, cls="") => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rid = () => Math.random().toString(36).slice(2, 10);
+const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+
+/* dates */
+const pad = n => String(n).padStart(2, "0");
+const dayStr = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayStr = () => dayStr(new Date());
+const hhmm = (d=new Date()) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const addDays = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate()+n); return x; };
+const parseDay = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d||1); };
+const monday = d => addDays(d, -((d.getDay()+6)%7));
+function isoWeek(d){
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate()+4-day);
+  const y = t.getUTCFullYear();
+  return `${y}-W${pad(Math.ceil(((t - Date.UTC(y,0,1))/864e5 + 1)/7))}`;
+}
+const weekMonday = iso => { const [y,w] = iso.split("-W").map(Number); return addDays(monday(new Date(y,0,4)), (w-1)*7); };
+const weeksBetween = (a, b) => Math.round((monday(b) - monday(a)) / (7*864e5));
+function laneOf(when, now=new Date()){
+  if (!when) return "none";
+  if (when === "someday") return "someday";
+  let d;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(when)) { if (when <= dayStr(now)) return "tonight"; d = parseDay(when); }
+  else if (/^\d{4}-W\d{2}$/.test(when)) d = weekMonday(when);
+  else if (/^\d{4}-\d{2}$/.test(when)) { d = parseDay(when + "-01"); if (d <= now) return "week"; }
+  else return "none";
+  const w = weeksBetween(now, d);
+  return w <= 0 ? "week" : w === 1 ? "next" : w === 2 ? "after" : "later";
+}
+function whenValue(lane){
+  const now = new Date();
+  return {tonight: dayStr(now), week: isoWeek(now), next: isoWeek(addDays(now,7)), after: isoWeek(addDays(now,14)),
+          later: isoWeek(addDays(now,21)), someday: "someday", none: ""}[lane] ?? "";
+}
+const prettyDay = s => parseDay(s).toLocaleDateString("en-GB", {day:"numeric", month:"short"});
+function fmt(m){
+  if (m == null) return "no time yet";
+  m = Math.round(m);
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m/60), r = m % 60;
+  return r ? `${h} h ${r}` : `${h} h`;
+}
+function fmtTotal(m){
+  if (m < 60) return `${Math.round(m)} min`;
+  const h = m/60;
+  return (h >= 10 ? `${Math.round(h)}` : `${Math.round(h*2)/2}`.replace(".5", "½")) + " h";
+}
+function ago(iso){
+  const s = (Date.now() - new Date(iso)) / 1000;
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.round(s/60)} min ago`;
+  if (s < 86400) return `${Math.round(s/3600)} h ago`;
+  return new Date(iso).toLocaleDateString("en-GB", {day:"numeric", month:"short"});
+}
+const letters = i => { let s = ""; i++; while (i > 0) { i--; s = String.fromCharCode(97 + i%26) + s; i = Math.floor(i/26); } return s; };
+function nextDateId(ids, day){
+  const p = day.replace(/-/g, ""), set = new Set(ids);
+  for (let i = 0; ; i++) { const id = p + letters(i); if (!set.has(id)) return id; }
+}
+
+/* CSV: rows keep their original text until they change, so untouched lines stay byte for byte */
+function parseCsv(text){
+  const recs = []; let i = 0; const n = text.length;
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  while (i < n) {
+    const start = i, cells = []; let cell = "", inQ = false, end = -1, next = n;
+    while (i < n) {
+      const c = text[i];
+      if (inQ) { if (c === '"') { if (text[i+1] === '"') { cell += '"'; i += 2; } else { inQ = false; i++; } } else { cell += c; i++; } }
+      else if (c === '"') { inQ = true; i++; }
+      else if (c === ",") { cells.push(cell); cell = ""; i++; }
+      else if (c === "\n" || c === "\r") { end = i; next = (c === "\r" && text[i+1] === "\n") ? i+2 : i+1; break; }
+      else { cell += c; i++; }
+    }
+    if (end < 0) { end = n; next = n; }
+    cells.push(cell);
+    recs.push({cells, raw: text.slice(start, end)});
+    i = next;
+  }
+  const header = recs.length ? recs[0].cells.map(h => h.trim()) : [];
+  const rows = recs.slice(1).filter(r => !(r.cells.length === 1 && r.cells[0] === ""))
+    .map(r => ({v: Object.fromEntries(header.map((h, j) => [h, r.cells[j] ?? ""])), raw: r.raw}));
+  return {header, headerRaw: recs.length ? recs[0].raw : null, rows, eol, trailing: /\n$/.test(text) || !text};
+}
+const encCell = s => { s = String(s ?? ""); return /[",\r\n]/.test(s) || /^\s|\s$/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+function serialiseCsv(t){
+  const lines = [t.headerRaw ?? t.header.map(encCell).join(",")];
+  for (const r of t.rows) lines.push(r.raw ?? t.header.map(h => encCell(r.v[h])).join(","));
+  return lines.join(t.eol) + (t.trailing ? t.eol : "");
+}
+const newTable = f => ({header: [...(HEADERS[f] || ["id"])], headerRaw: null, rows: [], eol: "\n", trailing: true});
+function addColumn(t, name){
+  t.header.push(name); t.headerRaw = null;
+  for (const r of t.rows) { r.v[name] = ""; if (r.raw != null) r.raw += ","; }
+}
+function setCell(t, row, key, val){
+  val = String(val ?? "");
+  if (!t.header.includes(key)) { if (!val) return false; addColumn(t, key); }
+  if ((row.v[key] ?? "") === val) return false;
+  row.v[key] = val; row.raw = null; return true;
+}
+function addRow(t, values){
+  for (const k of Object.keys(values)) if (!t.header.includes(k) && String(values[k] ?? "") !== "") addColumn(t, k);
+  t.rows.push({v: Object.fromEntries(t.header.map(h => [h, String(values[h] ?? "")])), raw: null});
+}
+
+/* A change ("op") is a list of small edits that become one commit.
+   add: new row with an id. set: change cells of the row with that id.
+   append: add a line to log.csv or checkins.csv (skipped if the same line is already there).
+   setting: upsert a key in settings.csv. */
+function applyOp(tables, op){
+  const touched = new Set();
+  for (const ch of op.changes) {
+    const t = tables[ch.f] || (tables[ch.f] = newTable(ch.f));
+    if (ch.t === "add") {
+      const titleKey = ch.f === "ideas" ? "idea" : "title";
+      const v = {...ch.v};
+      const hit = t.rows.find(r => r.v.id === v.id);
+      if (hit) { if (hit.v[titleKey] === v[titleKey]) continue; v.id = nextDateId(t.rows.map(r => r.v.id), v.added || todayStr()); }
+      addRow(t, v); touched.add(ch.f);
+    } else if (ch.t === "set") {
+      const row = t.rows.find(r => r.v.id === ch.id);
+      if (!row) continue;
+      let any = false;
+      for (const [k, val] of Object.entries(ch.v)) any = setCell(t, row, k, val) || any;
+      if (any) touched.add(ch.f);
+    } else if (ch.t === "append") {
+      const keys = Object.keys(ch.v);
+      if (t.rows.slice(-80).some(r => keys.every(k => (r.v[k] ?? "") === String(ch.v[k] ?? "")))) continue;
+      addRow(t, ch.v); touched.add(ch.f);
+    } else if (ch.t === "setting") {
+      const row = t.rows.find(r => r.v.key === ch.key);
+      if (row) { if (setCell(t, row, "value", ch.value)) touched.add(ch.f); }
+      else { addRow(t, {key: ch.key, value: ch.value}); touched.add(ch.f); }
+    }
+  }
+  return [...touched];
+}
+/* ---------- storage and config ---------- */
+let cfg = null, base = null, queue = [], view = {}, M = null;
+let busy = false, inflight = null, syncTimer = null, status = {kind: "ok", text: "Saved"};
+let mine = new Set();
+const S = () => (cfg && cfg.remember === false) ? sessionStorage : localStorage;
+const readJSON = (st, k) => { try { return JSON.parse(st.getItem(k) || "null"); } catch { return null; } };
+function loadCfg(){
+  for (const st of [localStorage, sessionStorage]) { const c = readJSON(st, K.cfg); if (c && c.token) return c; }
+  return null;
+}
+function saveCfg(c){ wipe(); cfg = c; S().setItem(K.cfg, JSON.stringify(c)); }
+function wipe(){ for (const st of [localStorage, sessionStorage]) for (const k of Object.values(K)) st.removeItem(k); }
+const saveBase = () => { try { S().setItem(K.cache, JSON.stringify(base)); } catch {} };
+const saveQueue = () => { try { S().setItem(K.queue, JSON.stringify(queue)); } catch {} };
+const saveMine = () => { try { S().setItem(K.mine, JSON.stringify([...mine].slice(-60))); } catch {} };
+let ui = Object.assign({tab: "now", mapMode: "todos", evening: 90}, readJSON(localStorage, K.ui) || {});
+const saveUi = () => { try { localStorage.setItem(K.ui, JSON.stringify({tab: ui.tab, mapMode: ui.mapMode, evening: ui.evening})); } catch {} };
+
+/* ---------- GitHub ---------- */
+const R = () => `/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`;
+async function gh(path, {method = "GET", body} = {}){
+  let res;
+  try {
+    res = await fetch(API + path, {method, cache: "no-store", headers: {
+      Authorization: `Bearer ${cfg.token}`, Accept: "application/vnd.github+json",
+      ...(body ? {"Content-Type": "application/json"} : {})}, body: body ? JSON.stringify(body) : undefined});
+  } catch (e) { const err = new Error("offline"); err.status = 0; throw err; }
+  if (!res.ok) { const err = new Error(`GitHub said ${res.status}`); err.status = res.status; try { err.body = await res.json(); } catch {} throw err; }
+  return res.status === 204 ? null : res.json();
+}
+const utf8 = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), c => c.charCodeAt(0)));
+async function blobSha(text){
+  const bytes = new TextEncoder().encode(text);
+  const head = new TextEncoder().encode(`blob ${bytes.length}\0`);
+  const all = new Uint8Array(head.length + bytes.length); all.set(head); all.set(bytes, head.length);
+  const h = await crypto.subtle.digest("SHA-1", all);
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+async function headSha(){ return (await gh(`${R()}/git/ref/heads/${encodeURIComponent(cfg.branch)}`)).object.sha; }
+async function snapshotAt(sha){
+  const c = await gh(`${R()}/git/commits/${sha}`);
+  const tree = await gh(`${R()}/git/trees/${c.tree.sha}?recursive=1`);
+  const want = {};
+  for (const e of tree.tree) { const m = /^data\/([a-z_]+)\.csv$/.exec(e.path); if (m && e.type === "blob") want[m[1]] = e.sha; }
+  const blobs = {};
+  await Promise.all(Object.entries(want).map(async ([name, bsha]) => {
+    const old = base && base.blobs && base.blobs[name];
+    blobs[name] = {sha: bsha, text: old && old.sha === bsha ? old.text : utf8((await gh(`${R()}/git/blobs/${bsha}`)).content)};
+  }));
+  return {sha, tree: c.tree.sha, blobs, at: new Date().toISOString()};
+}
+function tablesFrom(snap){
+  const t = {};
+  for (const f of FILES) t[f] = snap && snap.blobs && snap.blobs[f] ? parseCsv(snap.blobs[f].text) : newTable(f);
+  return t;
+}
+async function commitOp(op){
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const head = await headSha();
+    const snap = base && base.sha === head ? base : await snapshotAt(head);
+    const tables = tablesFrom(snap);
+    const touched = applyOp(tables, op);
+    if (!touched.length) { base = snap; saveBase(); return null; }
+    const texts = Object.fromEntries(touched.map(f => [f, serialiseCsv(tables[f])]));
+    const tree = await gh(`${R()}/git/trees`, {method: "POST", body: {base_tree: snap.tree,
+      tree: touched.map(f => ({path: `data/${f}.csv`, mode: "100644", type: "blob", content: texts[f]}))}});
+    const commit = await gh(`${R()}/git/commits`, {method: "POST", body: {message: op.msg, tree: tree.sha, parents: [head]}});
+    try { await gh(`${R()}/git/refs/heads/${encodeURIComponent(cfg.branch)}`, {method: "PATCH", body: {sha: commit.sha, force: false}}); }
+    catch (e) { if (e.status === 422 || e.status === 409) continue; throw e; }
+    const blobs = {...snap.blobs};
+    for (const f of touched) blobs[f] = {sha: await blobSha(texts[f]), text: texts[f]};
+    base = {sha: commit.sha, tree: tree.sha, blobs, at: new Date().toISOString()};
+    saveBase(); mine.add(commit.sha); saveMine();
+    return commit;
+  }
+  const e = new Error("busy"); e.status = 409; throw e;
+}
+
+/* ---------- queue: every change waits a few seconds (so Undo works), then becomes one commit ---------- */
+function enqueue(msg, changes, {delay = 5000, key = null, hold = false, toastMsg, undo = true} = {}){
+  let op = key ? queue.find(o => o.key === key && o.opId !== inflight) : null;
+  if (op) Object.assign(op, {msg, changes, ready: Date.now() + delay, hold});
+  else { op = {opId: rid(), key, msg, changes, at: new Date().toISOString(), ready: Date.now() + delay, hold}; queue.push(op); }
+  saveQueue(); rebuild(); render(); setStatus();
+  if (!hold) scheduleSync(delay + 50);
+  if (toastMsg !== false) toast(toastMsg || msg, undo ? {label: "Undo", fn: () => unqueue(op.opId)} : null);
+  return op;
+}
+function unqueue(opId){
+  if (inflight === opId) { toast("Too late, it's already on its way to GitHub."); return; }
+  const n = queue.length; queue = queue.filter(o => o.opId !== opId);
+  if (queue.length !== n) { saveQueue(); rebuild(); render(); setStatus(); toast("Undone"); }
+}
+function release(key){ const op = queue.find(o => o.key === key); if (op) { op.hold = false; op.ready = Date.now() + 800; saveQueue(); scheduleSync(900); } }
+function scheduleSync(ms = 0){ clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, Math.max(0, ms)); }
+async function syncNow(){
+  if (!cfg) return;
+  if (busy) { scheduleSync(1200); return; }
+  const op = queue[0];
+  if (!op) { setStatus(); return; }
+  if (op.hold) return;
+  if (op.ready > Date.now()) { scheduleSync(op.ready - Date.now() + 30); return; }
+  busy = true; inflight = op.opId; setStatus();
+  try {
+    const c = await commitOp(op);
+    queue = queue.filter(o => o.opId !== op.opId); saveQueue();
+    if (c) status.last = {sha: c.sha, msg: op.msg, url: c.html_url || `https://github.com/${cfg.owner}/${cfg.repo}/commit/${c.sha}`};
+    status.err = null;
+    rebuild(); render();
+  } catch (e) { status.err = e; }
+  busy = false; inflight = null; setStatus();
+  if (status.err) scheduleSync([401, 403, 404].includes(status.err.status) ? 60000 : 15000);
+  else if (queue.length) scheduleSync(0);
+}
+async function refresh(){
+  if (!cfg || busy) return;
+  busy = true;
+  try {
+    const head = await headSha();
+    if (!base || base.sha !== head) {
+      const prev = base && base.sha;
+      base = await snapshotAt(head); saveBase();
+      rebuild(); render();
+      if (prev) announce(prev, head);
+    }
+    status.err = null; status.checked = Date.now();
+  } catch (e) { status.err = e; }
+  busy = false; setStatus();
+  if (!base && status.err) renderError();
+}
+async function announce(prev, head){
+  try {
+    const cmp = await gh(`${R()}/compare/${prev}...${head}`);
+    const theirs = (cmp.commits || []).filter(c => !mine.has(c.sha));
+    if (!theirs.length) return;
+    const c = theirs[theirs.length - 1];
+    const who = (c.commit.author && c.commit.author.name) || (c.author && c.author.login) || "someone";
+    toast(`${theirs.length > 1 ? theirs.length + " new changes. Latest: " : "New: "}${c.commit.message.split("\n")[0]} (${who})`, {label: "See", href: c.html_url}, 7000);
+  } catch {}
+}
+function setStatus(){
+  const el = $("#sync"); if (!el) return;
+  el.hidden = !cfg;
+  const waiting = queue.length;
+  let kind = "ok", text = "Saved";
+  if (status.err && status.err.status === 0) { kind = "off"; text = waiting ? `Offline, ${waiting} waiting` : "Offline"; }
+  else if (status.err && [401, 403].includes(status.err.status)) { kind = "err"; text = "Key needs a look"; }
+  else if (status.err && status.err.status === 404) { kind = "err"; text = "Can't see the repo"; }
+  else if (status.err) { kind = "off"; text = waiting ? `Trying again, ${waiting} waiting` : "Trying again"; }
+  else if (inflight || waiting) { kind = "saving"; text = queue.some(o => o.hold) && !inflight ? "Planning…" : `Saving ${waiting}`; }
+  el.className = `sync ${kind}`; $("#syncText").textContent = text;
+  status.kind = kind; status.text = text;
+}
+
+/* ---------- the model the screens read ---------- */
+function rebuild(){
+  view = tablesFrom(base);
+  for (const op of queue) applyOp(view, op);
+  M = buildModel(view);
+}
+function buildModel(T){
+  const now = new Date(), today = dayStr(now), wk = dayStr(monday(now));
+  const rows = f => (T[f] ? T[f].rows : []).map(r => r.v);
+  const num = s => { const n = parseFloat(s); return Number.isFinite(n) ? n : null; };
+  const rooms = rows("rooms").filter(r => r.name).map((r, i) => ({id: r.id || r.name.toLowerCase(), name: r.name, color: ROOM_COLORS[r.id] || PALETTE[i % PALETTE.length]}));
+  const byName = new Map(rooms.map(r => [r.name.toLowerCase(), r]));
+  const roomOf = n => byName.get(String(n || "").trim().toLowerCase()) || null;
+  const log = rows("log");
+  const doneWeek = new Map(), touched = new Set(), doneDays = new Set(), doneTodayIds = new Set();
+  for (const l of log) {
+    if (l.action === "done") { doneDays.add(l.date); if (l.date >= wk && l.date <= today) doneWeek.set(l.item_id, (doneWeek.get(l.item_id) || 0) + 1); if (l.date === today) doneTodayIds.add(l.item_id); }
+    if (l.date === today) touched.add(l.item_id);
+  }
+  const guess = r => !!(r.minutes && r.minutes_from && r.minutes_from !== "jiv");
+  const todos = rows("todos").filter(r => r.id).map(r => { const m = num(r.minutes); return {kind: "todo", id: r.id, title: r.title || "(no title)", room: roomOf(r.room), status: r.status || "open", minutes: m, eff: m ?? 15, noTime: m == null, guess: guess(r), when: r.when || "", lane: laneOf(r.when || "", now), wish: r.wish === "yes", from: r.from || "", added: r.added || "", done_on: r.done_on || ""}; });
+  const quests = rows("quests").filter(r => r.id).map(r => { const m = num(r.minutes); const per = Math.min(7, Math.max(1, parseInt(r.times_per_week) || 1)); return {kind: "quest", id: r.id, title: r.title || "(no title)", room: roomOf(r.room), status: r.status || "open", per, minutes: m, eff: m ?? 15, noTime: m == null, guess: guess(r), weekly: (m ?? 0) * per, doneWeek: doneWeek.get(r.id) || 0, doneToday: doneTodayIds.has(r.id), from: r.from || "", added: r.added || ""}; });
+  const ideas = rows("ideas").filter(r => r.id).map(r => { const m = num(r.minutes); return {kind: "idea", id: r.id, title: r.idea || "", room: roomOf(r.room), status: r.status || "open", minutes: m, eff: m ?? 30, noTime: m == null, guess: guess(r), next_step: r.next_step || "", added: r.added || ""}; });
+  const challenges = rows("challenges").filter(r => r.id).map(r => { const m = num(r.step_minutes); return {kind: "challenge", id: r.id, title: r.title || "", in_the_way: r.in_the_way || "", small_step: r.small_step || "", minutes: m, eff: m ?? 10, noTime: m == null, guess: false, step_from: r.step_from || "", status: r.status || "open", added: r.added || "", room: null}; });
+  const settings = Object.fromEntries(rows("settings").map(r => [r.key, r.value]));
+  let streak = 0; { let d = now; if (!doneDays.has(dayStr(d))) d = addDays(d, -1); while (doneDays.has(dayStr(d))) { streak++; d = addDays(d, -1); } }
+  const roomStats = rooms.map(room => {
+    const qs = quests.filter(q => q.room === room && q.status === "open");
+    const target = sum(qs, q => q.per), done = sum(qs, q => Math.min(q.doneWeek, q.per));
+    const tdw = todos.filter(t => t.room === room && t.status === "done" && t.done_on >= wk && t.done_on <= today).length;
+    const p = target ? done / target : (tdw ? 1 : 0);
+    return {room, target, done, tdw, p, lit: p >= 0.5};
+  });
+  const open = {
+    todos: todos.filter(t => t.status === "open"), quests: quests.filter(q => q.status === "open"),
+    ideas: ideas.filter(i => i.status === "open" || i.status === ""), challenges: challenges.filter(c => c.status === "open")
+  };
+  const free = num(settings.free_hours_per_week);
+  return {now, today, wk, rooms, roomOf, todos, quests, ideas, challenges, open, log, touched, doneTodayIds, streak, roomStats,
+    settings, treat: settings.treat_for_a_full_house || "a treat", freeWeek: free == null ? 6 * 60 : free * 60, freeGuess: free == null,
+    checkins: rows("checkins"), surprises: rows("surprises").map(r => r.surprise).filter(Boolean)};
+}
+const findItem = (kind, id) => (M ? ({todo: M.todos, quest: M.quests, idea: M.ideas, challenge: M.challenges}[kind] || []) : []).find(x => x.id === id);
+/* ---------- shell ---------- */
+const TABS = [{id: "now", name: "Now", icon: "now"}, {id: "time", name: "Time", icon: "time"}, {id: "plan", name: "Plan", icon: "plan"}, {id: "ideas", name: "Ideas", icon: "ideas"}];
+function renderNav(){
+  $("#dtabs").innerHTML = TABS.map(t => `<button role="tab" aria-selected="${ui.tab === t.id}" data-act="tab" data-tab="${t.id}">${t.name}</button>`).join("");
+  const b = TABS.map(t => `<button role="tab" aria-selected="${ui.tab === t.id}" data-act="tab" data-tab="${t.id}">${ic(t.icon)}<span>${t.name}</span></button>`);
+  b.splice(2, 0, `<button class="fab" data-act="add" aria-label="Add something">${ic("plus")}</button>`);
+  $("#bnav").innerHTML = b.join(""); $("#bnav").hidden = false;
+  $("#deskfab").innerHTML = ic("plus"); $("#deskfab").hidden = false;
+}
+function render(){
+  if (!cfg || !M) return;
+  renderNav();
+  const main = $("#main");
+  const keepY = window.scrollY;
+  main.innerHTML = ui.tab === "time" ? viewTime() : ui.tab === "plan" ? viewPlan() : ui.tab === "ideas" ? viewIdeas() : viewNow();
+  if (ui.tab === "time") requestAnimationFrame(drawTreemap);
+  window.scrollTo(0, keepY);
+  refreshLayer();
+}
+function renderLoading(){ $("#main").innerHTML = `<div class="grid" style="margin-top:12px"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>`; }
+function renderError(){
+  const e = status.err || {};
+  const why = e.status === 401 ? "GitHub doesn't accept this key. It may have expired." :
+    e.status === 404 ? `This key can't see ${cfg.owner}/${cfg.repo}. Did you pick that repo when you made the key?` :
+    e.status === 0 ? "You look offline. Your lists will load when you're back online." : `GitHub said ${e.status || "something odd"}.`;
+  $("#main").innerHTML = `<div class="card" style="margin-top:16px;display:grid;gap:12px"><h2>Can't load your lists</h2><p class="muted" style="margin:0">${esc(why)}</p><div class="acts"><button class="btn" data-act="retry">${ic("refresh")} Try again</button><button class="btn ghost" data-act="relock">Use a new key</button></div></div>`;
+}
+
+/* ---------- Now ---------- */
+function greet(h){ return h < 5 ? "Still up, Jiv?" : h < 12 ? "Good morning, Jiv" : h < 18 ? "Good afternoon, Jiv" : "Good evening, Jiv"; }
+function viewNow(){
+  const now = M.now, y2027 = new Date(2027, 0, 1);
+  const days = Math.ceil((y2027 - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+  const count = days > 0 ? `<b>${days}</b><span>${days === 1 ? "day" : "days"} to 2027</span>` : `<b>${Math.floor((now - y2027) / 864e5) + 1}</b><span>day of 2027</span>`;
+  const todoMin = sum(M.open.todos, t => t.eff), questMin = sum(M.open.quests, q => q.weekly);
+  return `<div class="grid now">
+  <section class="hero">
+    <div class="hello">${greet(now.getHours())}</div>
+    <div class="hdate">${now.toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long"})}</div>
+    <div class="count">${count}</div>
+    <div class="stats">
+      <button class="stat" data-act="tab" data-tab="plan"><b>${M.open.todos.length}</b><span>to-dos, about ${fmtTotal(todoMin)}</span></button>
+      <button class="stat" data-act="tab" data-tab="time"><b>${M.open.quests.length}</b><span>quests, ${fmtTotal(questMin)} a week</span></button>
+      <div class="stat"><b>${ic("flame")} ${M.streak}</b><span>${M.streak === 1 ? "day" : "days"} in a row</span></div>
+    </div>
+  </section>
+  ${viewCheckin()}
+  ${viewHouse()}
+  ${viewQuests()}
+  ${viewSurprise()}
+  </div>`;
+}
+function todayCheckin(){ const c = M.checkins.filter(c => c.date === M.today); return c[c.length - 1] || null; }
+function viewCheckin(){
+  const last = todayCheckin();
+  const energy = ui.energy || (last && last.energy) || null;
+  const mins = ui.mins || (last && parseInt(last.minutes)) || 30;
+  const offers = energy ? pickOffers(energy, mins) : [];
+  return `<section class="card">
+    <h2>How are you showing up?${last ? `<small>Today: ${esc(ENERGY.find(e => e.id === last.energy) ? ENERGY.find(e => e.id === last.energy).name : last.energy)}</small>` : ""}</h2>
+    <div class="energies">${ENERGY.map(e => `<button class="en" style="--c:${e.c}" aria-pressed="${energy === e.id}" data-act="energy" data-e="${e.id}">${ic(e.icon)}${e.name}<small>${e.cap}</small></button>`).join("")}</div>
+    <div class="chips" role="group" aria-label="Time I have">${[15, 30, 60, 120].map(m => `<button class="chip" aria-pressed="${mins === m}" data-act="mins" data-m="${m}">${fmt(m)}</button>`).join("")}</div>
+    ${energy ? `<div class="offers">${offers.length ? offers.map(offerCard).join("") : `<div class="empty">Nothing open fits in ${fmt(mins)}. Rest counts too.</div>`}</div>` : `<p class="muted small" style="margin:12px 0 0">Tap one. You'll get up to three things that fit.</p>`}
+  </section>`;
+}
+function pickOffers(energy, mins){
+  const out = [];
+  if (energy === "low" && M.now.getHours() >= 22) out.push({kind: "rest"});
+  const fresh = x => !M.touched.has(x.id);
+  const lr = t => ({tonight: 0, week: 1, none: 2, next: 3, after: 4, later: 5}[t.lane] ?? 6);
+  const todos = M.open.todos.filter(t => fresh(t) && t.lane !== "someday");
+  const quests = M.open.quests.filter(q => fresh(q) && q.doneWeek < q.per && q.minutes !== 0);
+  const steps = M.open.challenges.filter(c => fresh(c) && c.small_step);
+  const inRooms = (xs, ids) => xs.filter(x => x.room && ids.includes(x.room.id));
+  let pool;
+  if (energy === "close") pool = [...todos.sort((a, b) => lr(a) - lr(b) || a.eff - b.eff), ...steps];
+  else if (energy === "focus") pool = [...todos.filter(t => lr(t) <= 1).sort((a, b) => b.eff - a.eff), ...steps, ...inRooms(quests, ["purpose", "work", "growth"]), ...todos.sort((a, b) => lr(a) - lr(b))];
+  else if (energy === "make") pool = [...inRooms(quests, ["purpose", "play", "growth"]), ...steps, ...inRooms(todos, ["play", "purpose", "growth", "friends"])];
+  else pool = [...inRooms(quests, ["self", "play", "love", "kids", "family", "friends"]).sort((a, b) => a.eff - b.eff), ...todos.filter(t => t.eff <= 15).sort((a, b) => lr(a) - lr(b)), ...steps.filter(s => s.eff <= 10)];
+  const seen = new Set();
+  for (const x of pool) {
+    if (out.length >= 3) break;
+    if (seen.has(x.kind + x.id) || x.eff > mins) continue;
+    seen.add(x.kind + x.id); out.push(x);
+  }
+  return out;
+}
+function offerCard(x){
+  if (x.kind === "rest") return `<div class="offer rest"><span class="round">${ic("low")}</span><div class="ot"><b>The best move is bed.</b><span class="muted small">Rest counts too. Tomorrow starts with morning pages.</span></div></div>`;
+  const color = x.room ? x.room.color : "#6b4ef6";
+  const title = x.kind === "challenge" ? x.small_step : x.title;
+  const sub = x.kind === "challenge" ? `Small step for ${x.title}` : `${x.room ? x.room.name : KIND_NAME[x.kind]}${x.kind === "quest" ? `, ${x.doneWeek} of ${x.per} this week` : ""}`;
+  return `<div class="offer" style="--c:${color}">
+    <div class="ot"><b><button data-act="open" data-kind="${x.kind}" data-id="${esc(x.id)}" style="text-align:left;font-weight:700">${esc(title)}</button></b><span class="muted small">${esc(sub)} · ${timePill(x)}</span></div>
+    <div class="acts"><button class="round" title="Later" aria-label="Later" data-act="move" data-a="later" data-kind="${x.kind}" data-id="${esc(x.id)}">${ic("later")}</button><button class="round" title="Not today" aria-label="Not today" data-act="move" data-a="not today" data-kind="${x.kind}" data-id="${esc(x.id)}">${ic("skip")}</button><button class="round go" title="Done" aria-label="Done" data-act="move" data-a="done" data-kind="${x.kind}" data-id="${esc(x.id)}">${ic("check")}</button></div>
+  </div>`;
+}
+const timePill = x => x.noTime ? `<span class="pill guess">no time yet</span>` : `<span class="pill ${x.guess ? "guess" : "time"}" title="${x.guess ? "A guess. Tap the thing to change it." : ""}">${fmt(x.minutes)}${x.guess ? " guess" : ""}</span>`;
+
+function viewHouse(){
+  const st = M.roomStats, cols = 5, n = st.length || 1, rowsN = Math.ceil(n / cols);
+  const W = 360, ww = 52, wh = 42, gx = 12, gy = 30, x0 = (W - (cols * ww + (cols - 1) * gx)) / 2, y0 = 112;
+  const H = y0 + rowsN * (wh + gy) + 4;
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  let stars = ""; for (let i = 0; i < 22; i++) stars += `<circle class="twinkle" style="animation-delay:${(rnd() * 3).toFixed(2)}s" cx="${(rnd() * W).toFixed(1)}" cy="${(rnd() * 70).toFixed(1)}" r="${(rnd() * 1.3 + .4).toFixed(2)}" fill="#fff"/>`;
+  const wins = st.map((s, i) => {
+    const c = i % cols, r = Math.floor(i / cols), x = x0 + c * (ww + gx), y = y0 + r * (wh + gy);
+    const fillH = Math.max(0, Math.min(1, s.p)) * (wh - 6);
+    const label = s.target ? `${s.done} of ${s.target}` : s.tdw ? `${s.tdw} done` : "";
+    return `<g class="win" role="button" tabindex="0" data-act="room" data-room="${esc(s.room.id)}" aria-label="${esc(s.room.name)}: ${label || "nothing yet"} this week">
+      ${s.lit ? `<rect x="${x - 6}" y="${y - 6}" width="${ww + 12}" height="${wh + 12}" rx="14" fill="#ffd36b" opacity=".18"/>` : ""}
+      <rect class="frame" x="${x}" y="${y}" width="${ww}" height="${wh}" rx="9" fill="#0f0c2a" stroke="${s.room.color}" stroke-width="2"/>
+      <rect x="${x + 3}" y="${y + wh - 3 - fillH}" width="${ww - 6}" height="${fillH}" rx="6" fill="${s.lit ? "#ffd36b" : s.room.color}" opacity="${s.lit ? .95 : .55}"/>
+      <line x1="${x + ww / 2}" y1="${y + 3}" x2="${x + ww / 2}" y2="${y + wh - 3}" stroke="#0f0c2a" stroke-width="2" opacity=".5"/>
+      <text x="${x + ww / 2}" y="${y + wh + 14}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#e9e5ff">${esc(s.room.name)}</text>
+      <text x="${x + ww / 2}" y="${y + wh + 25}" text-anchor="middle" font-size="9" fill="#b9b1f0">${esc(label)}</text>
+    </g>`;
+  }).join("");
+  const lit = st.filter(s => s.lit).length;
+  return `<section class="card house">
+    <h2>This week<small>${lit} of ${st.length} rooms lit</small></h2>
+    <svg class="hs" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your house this week">
+      ${stars}<circle cx="${W - 40}" cy="30" r="14" fill="#fff4c7"/><circle cx="${W - 34}" cy="26" r="13" fill="#171338"/>
+      <path d="M${W / 2} 22 L${W - 10} 96 L10 96 Z" fill="#3a2f8a" stroke="#5a4cc2" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="18" y="94" width="${W - 36}" height="${H - 96}" rx="12" fill="#2a2266" stroke="#4a3fa8" stroke-width="2"/>
+      ${wins}
+    </svg>
+    <div class="treat">${ic("gift")}<div class="tbar"><i style="width:${st.length ? lit / st.length * 100 : 0}%"></i></div><span>All lit: ${esc(M.treat)}</span></div>
+  </section>`;
+}
+function viewQuests(){
+  const cs = M.open.challenges;
+  const sizes = [2.1, 1.55, 1.85, 1.35, 1.7, 1.45, 1.95];
+  const cols = ["#6b4ef6", "#e8507a", "#12a594", "#f28c28", "#2b9fd8", "#a259d9", "#3aa655"];
+  return `<section class="card"><h2>Big quests<small>Tap one for its small step</small></h2>
+    <div class="cloud">${cs.map((c, i) => `<button class="cw" style="--c:${cols[i % cols.length]};font-size:${sizes[i % sizes.length]}rem" data-act="open" data-kind="challenge" data-id="${esc(c.id)}">${esc(c.title)}${c.small_step ? `<small>${esc(c.small_step)}${c.minutes != null ? `, ${fmt(c.minutes)}` : ""}</small>` : `<small>Needs a small step</small>`}</button>`).join("") || `<span class="muted">No big quests yet.</span>`}</div>
+    <div style="text-align:center;margin-top:6px"><button class="btn ghost sm" data-act="add" data-kind="challenge">${ic("plus")} Big quest</button></div>
+  </section>`;
+}
+function surpriseToday(){
+  if (!M.surprises.length) return null;
+  let h = 0; for (const ch of M.today) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return M.surprises[h % M.surprises.length];
+}
+function viewSurprise(){
+  const s = surpriseToday(); if (!s) return "";
+  const done = M.log.find(l => l.item_id === `wild:${M.today}`);
+  const on = ui.flipped || done;
+  return `<section class="card"><h2>Today's surprise card</h2>
+    <div class="flip ${on ? "on" : ""}"><div class="flipin">
+      <button class="face front" data-act="flip">${ic("cards")} Tap to turn over</button>
+      <div class="face back"><div>${esc(s)}</div>${done ? `<span class="pill time">${done.action === "done" ? "Done today" : "Not today"}</span>` : `<div class="acts"><button class="btn ghost sm" data-act="wild" data-a="not today">Not today</button><button class="btn good sm" data-act="wild" data-a="done">${ic("check")} Done</button></div>`}</div>
+    </div></div></section>`;
+}
+
+/* ---------- Time ---------- */
+function timeItems(){
+  if (ui.mapMode === "week") return M.open.quests.filter(q => q.weekly > 0 || q.noTime).map(q => ({it: q, v: q.noTime ? 15 * q.per : q.weekly, label: q.noTime ? "no time yet" : q.per > 1 ? `${q.per} × ${fmt(q.minutes)}` : fmt(q.minutes)}));
+  return M.open.todos.map(t => ({it: t, v: t.eff, label: t.noTime ? "no time yet" : fmt(t.minutes)}));
+}
+function viewTime(){
+  const items = timeItems(), total = sum(items, x => x.v);
+  const unsure = items.filter(x => x.it.guess || x.it.noTime).length;
+  const groups = groupByRoom(items);
+  const week = ui.mapMode === "week";
+  return `<div class="grid"><section class="card">
+    <div class="seg" role="group"><button aria-pressed="${!week}" data-act="mapmode" data-m="todos">To-dos</button><button aria-pressed="${week}" data-act="mapmode" data-m="week">Every week</button></div>
+    <div class="bigline">${fmtTotal(total)} <span>${week ? `a week for ${items.length} quests` : `for ${items.length} open to-dos`}</span></div>
+    <div class="muted small">${week ? "Each quest's time, times its weekly target." : `About ${Math.round(total / M.freeWeek * 10) / 10} weeks of your free time (${fmtTotal(M.freeWeek)} a week${M.freeGuess ? ", a guess" : ""}).`} Bigger tile, more time.</div>
+    ${unsure ? `<div class="note">${ic("wand")}<span><b>${unsure}</b> of these times are guesses or missing.</span><button class="btn sm" data-act="deck" data-mode="${week ? "quests" : "times"}">Check them</button></div>` : ""}
+    <div class="tm" id="tm"></div>
+    <div class="bars">${groups.map(g => `<div class="brow" style="--c:${g.color}"><span>${esc(g.name)}</span><span class="track"><i style="width:${total ? g.v / groups[0].v * 100 : 0}%"></i></span><span class="v">${fmtTotal(g.v)}</span></div>`).join("")}</div>
+    <p class="muted small" style="margin:14px 0 0">Dashed tiles are guesses. Striped tiles have no time yet. Tap any tile to change it.</p>
+  </section></div>`;
+}
+function groupByRoom(items){
+  const map = new Map();
+  for (const x of items) {
+    const room = x.it.room, key = room ? room.id : "_";
+    if (!map.has(key)) map.set(key, {name: room ? room.name : "No room", color: room ? room.color : "#8a87a0", v: 0, items: []});
+    const g = map.get(key); g.v += x.v; g.items.push(x);
+  }
+  return [...map.values()].sort((a, b) => b.v - a.v).map(g => (g.items.sort((a, b) => b.v - a.v), g));
+}
+function squarify(nodes, rect){
+  const out = [], total = sum(nodes, n => n.v);
+  if (!total || rect.w <= 0 || rect.h <= 0) return out;
+  let items = nodes.filter(n => n.v > 0).map(n => ({n, a: n.v / total * rect.w * rect.h}));
+  let {x, y, w, h} = rect;
+  const worst = (row, side) => { const s = sum(row, o => o.a), mx = Math.max(...row.map(o => o.a)), mn = Math.min(...row.map(o => o.a)); return Math.max(side * side * mx / (s * s), (s * s) / (side * side * mn)); };
+  while (items.length) {
+    const side = Math.min(w, h); let row = [items[0]], i = 1;
+    while (i < items.length && worst([...row, items[i]], side) <= worst(row, side)) { row.push(items[i]); i++; }
+    const s = sum(row, o => o.a);
+    if (w >= h) { const cw = s / h; let cy = y; for (const o of row) { const ch = o.a / cw; out.push({n: o.n, x, y: cy, w: cw, h: ch}); cy += ch; } x += cw; w -= cw; }
+    else { const rh = s / w; let cx = x; for (const o of row) { const cw = o.a / rh; out.push({n: o.n, x: cx, y, w: cw, h: rh}); cx += cw; } y += rh; h -= rh; }
+    items = items.slice(i);
+  }
+  return out;
+}
+function drawTreemap(){
+  const el = $("#tm"); if (!el) return;
+  const W = el.clientWidth, H = el.clientHeight, groups = groupByRoom(timeItems());
+  let html = "";
+  for (const o of squarify(groups.map(g => ({v: g.v, g})), {x: 0, y: 0, w: W, h: H})) {
+    const g = o.n.g, pad = 3, head = o.h > 64 && o.w > 64 ? 20 : 0;
+    html += `<div class="tm-room" style="left:${o.x + 1}px;top:${o.y + 1}px;width:${o.w - 2}px;height:${o.h - 2}px;--c:${g.color}">${head ? `<div class="tm-rl">${esc(g.name)} · ${fmtTotal(g.v)}</div>` : ""}</div>`;
+    for (const r of squarify(g.items.map(x => ({v: x.v, x})), {x: o.x + pad, y: o.y + pad + head, w: o.w - pad * 2, h: o.h - pad * 2 - head})) {
+      const {it, label} = r.n.x, tiny = r.w < 54 || r.h < 34;
+      html += `<button class="tile ${it.guess ? "guess" : ""} ${it.noTime ? "notime" : ""}" style="left:${r.x + 1}px;top:${r.y + 1}px;width:${Math.max(0, r.w - 2)}px;height:${Math.max(0, r.h - 2)}px;--c:${g.color}" data-act="open" data-kind="${it.kind}" data-id="${esc(it.id)}" title="${esc(it.title)}, ${esc(label)}" aria-label="${esc(it.title)}, ${esc(label)}">${tiny ? "" : `<span class="tt">${esc(it.title)}</span><span class="tv">${esc(label)}</span>`}</button>`;
+    }
+  }
+  el.innerHTML = html;
+}
+
+/* ---------- Plan ---------- */
+function viewPlan(){
+  const lanes = ["tonight", "week", "next", "after", "later", "someday", "none"];
+  const by = Object.fromEntries(lanes.map(l => [l, []]));
+  for (const t of M.open.todos) by[t.lane in by ? t.lane : "none"].push(t);
+  const unplanned = by.none.length;
+  const cap = {tonight: ui.evening, week: M.freeWeek, next: M.freeWeek, after: M.freeWeek};
+  const fill = ui.fill;
+  return `<div class="grid">
+    <section class="card" style="background:linear-gradient(120deg,color-mix(in srgb,#6b4ef6 14%,var(--card)),var(--card))">
+      <h2>${ic("cards")} Plan your weeks</h2>
+      <p style="margin:8px 0 12px">${unplanned ? `<b>${unplanned}</b> of your ${M.open.todos.length} to-dos aren't planned yet.` : `Every to-do has a place. Nice.`} Go through them one card at a time: pick when, check the time.</p>
+      <button class="btn" data-act="deck" data-mode="plan">Start review</button>
+    </section>
+    <section class="card evening">
+      <h2>${ic("wand")} Fill my evening</h2>
+      <div class="chips" style="margin-top:10px">${[30, 60, 90, 120, 180].map(m => `<button class="chip" aria-pressed="${ui.evening === m}" data-act="evening" data-m="${m}">${fmt(m)}</button>`).join("")}</div>
+      ${fill ? `<div class="picks">${fill.length ? fill.map(t => itemRow(t)).join("") + `<div class="acts" style="margin-top:4px"><button class="btn good" data-act="planfill">${ic("check")} Plan these for tonight</button><span class="muted small" style="align-self:center">${fmt(sum(fill, t => t.eff))} of ${fmt(ui.evening)}</span></div>` : `<div class="empty">Nothing fits in ${fmt(ui.evening)}. Try more time, or rest.</div>`}</div>` : `<p class="muted small" style="margin:10px 0 0">Picks up to three to-dos that fit, starting with what you planned for this week.</p><button class="btn ghost" style="margin-top:10px" data-act="fill">${ic("wand")} Fill it</button>`}
+    </section>
+    <div class="lanes">${lanes.map(l => laneCard(l, by[l], cap[l])).join("")}</div>
+    <section class="card"><h2>Free time for to-dos<small>${M.freeGuess ? "a guess, change it" : "per week"}</small></h2>
+      <div style="display:flex;align-items:center;gap:14px;margin-top:10px"><div class="stepper"><button data-act="free" data-d="-1" aria-label="Less">−</button><span>${fmtTotal(M.freeWeek)} a week</span><button data-act="free" data-d="1" aria-label="More">+</button></div><span class="muted small">Quests are on top of this.</span></div>
+    </section>
+  </div>`;
+}
+function laneCard(lane, items, cap){
+  const total = sum(items, t => t.eff);
+  const bar = cap ? `<div class="lbar ${total > cap ? "full" : ""}"><i style="width:${Math.min(100, total / cap * 100)}%"></i></div>` : "";
+  const capText = cap ? `${fmt(total)} of ${fmtTotal(cap)}` : items.length ? fmtTotal(total) : "";
+  const wide = lane === "none" ? "wide" : "";
+  return `<section class="lane ${wide}" data-lane="${lane}"><div class="lhead"><b>${LANE_NAME[lane]}</b><span>${capText}${cap && total > cap ? ", full" : ""}</span></div>${bar}
+    ${items.length ? items.sort((a, b) => b.eff - a.eff).map(t => itemRow(t, true)).join("") : `<div class="empty">${lane === "tonight" ? "Nothing yet. Try Fill my evening." : "Empty"}</div>`}</section>`;
+}
+function itemRow(t, drag){
+  const c = t.room ? t.room.color : "#8a87a0";
+  return `<button class="it" style="--c:${c}" ${drag ? `draggable="true"` : ""} data-act="open" data-kind="${t.kind}" data-id="${esc(t.id)}"><span class="rdot"></span><span class="tl">${esc(t.title)}</span>${timePill(t)}</button>`;
+}
+function fillEvening(budget){
+  const rank = {tonight: 0, week: 1, none: 2};
+  const c = M.open.todos.filter(t => t.lane in rank && !M.touched.has(t.id)).sort((a, b) => rank[a.lane] - rank[b.lane] || a.eff - b.eff);
+  const out = []; let used = 0;
+  for (const t of c) { if (out.length >= 3) break; if (used + t.eff <= budget) { out.push(t); used += t.eff; } }
+  return out;
+}
+
+/* ---------- Ideas ---------- */
+function viewIdeas(){
+  const ideas = M.open.ideas;
+  return `<div class="grid">
+    <section class="card"><h2>${ic("ideas")} Ideas<small>${ideas.length} open</small></h2>
+      <form class="add-idea" data-form="idea" style="margin-top:12px"><input name="t" placeholder="A new idea, in your words" autocomplete="off" aria-label="New idea">${micBtn("idea")}<button class="btn" type="submit">Add</button></form>
+    </section>
+    <div class="icards">${ideas.map(ideaCard).join("") || `<div class="card muted">No ideas yet. Add one above.</div>`}</div>
+  </div>`;
+}
+function ideaCard(i){
+  const c = i.room ? i.room.color : "#c9c3e6";
+  return `<article class="card icard" style="--c:${c}">
+    <div class="row">${i.room ? `<span class="pill" style="--c:${c}">${esc(i.room.name)}</span>` : ""}${timePill(i)}<span class="muted small" style="margin-left:auto">${i.added ? prettyDay(i.added) : ""}</span></div>
+    <button class="x" style="text-align:left" data-act="open" data-kind="idea" data-id="${esc(i.id)}">${esc(i.title)}</button>
+    <div class="nx">${i.next_step ? `Next step: <b>${esc(i.next_step)}</b>` : `No next step yet.`}</div>
+    <div class="row"><button class="btn ghost sm" data-act="open" data-kind="idea" data-id="${esc(i.id)}">Edit</button><button class="btn ghost sm" data-act="share" data-id="${esc(i.id)}">${ic("share")} Send out</button>${i.next_step ? `<button class="btn sm" data-act="todo-from-idea" data-id="${esc(i.id)}">${ic("plus")} Make it a to-do</button>` : ""}</div>
+  </article>`;
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const micBtn = target => SR ? `<button type="button" class="round" data-act="mic" data-target="${target}" aria-label="Dictate" title="Dictate">${ic("mic")}</button>` : "";
+
+/* ---------- toast + fun ---------- */
+function toast(text, action, ms = 5000){
+  const t = document.createElement("div"); t.className = "toast";
+  t.innerHTML = `<span>${esc(text)}</span>`;
+  if (action && action.fn) { const b = document.createElement("button"); b.textContent = action.label; b.onclick = () => { action.fn(); t.remove(); }; t.append(b); }
+  if (action && action.href) { const a = document.createElement("a"); a.textContent = action.label; a.href = action.href; a.target = "_blank"; a.rel = "noopener"; t.append(a); }
+  const box = $("#toast"); box.append(t); while (box.children.length > 2) box.firstChild.remove();
+  setTimeout(() => t.remove(), ms);
+}
+function celebrate(el){
+  if (navigator.vibrate) navigator.vibrate(18);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : {left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0};
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2, colors = ["#6b4ef6", "#e8507a", "#ffd36b", "#12a594", "#ff7a59", "#2b9fd8"];
+  for (let i = 0; i < 34; i++) {
+    const b = document.createElement("i"); b.className = "bit";
+    const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 120;
+    b.style.cssText = `left:${cx}px;top:${cy}px;background:${colors[i % colors.length]};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d + 80}px;--rot:${Math.random() * 720 - 360}deg`;
+    document.body.append(b); setTimeout(() => b.remove(), 1200);
+  }
+}
+/* ---------- layers: sheets and the review deck ---------- */
+const sheetWrap = (inner, label) => `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(label)}"><div class="grab"></div>${inner}</div></div>`;
+const closeBtn = `<button class="round x" data-act="close" aria-label="Close">${ic("x")}</button>`;
+function openLayer(layer){ ui.layer = layer; refreshLayer(true); }
+function closeLayer(){ if (ui.layer && ui.layer.type === "deck") return deckClose(); ui.layer = null; refreshLayer(true); }
+function refreshLayer(force){
+  const L = $("#layer");
+  if (!ui.layer) { L.innerHTML = ""; document.body.style.overflow = ""; return; }
+  const a = document.activeElement;
+  if (!force && L.contains(a) && /INPUT|TEXTAREA/.test(a.tagName)) return;
+  let html = "";
+  const t = ui.layer.type;
+  if (t === "item") { const it = findItem(ui.layer.kind, ui.layer.id); if (!it) { ui.layer = null; L.innerHTML = ""; document.body.style.overflow = ""; return; } html = itemSheet(it); }
+  else if (t === "room") html = roomSheet(ui.layer.id);
+  else if (t === "add") html = addSheet();
+  else if (t === "sync") html = syncSheet();
+  else if (t === "lock") html = lockSheet();
+  else if (t === "deck") html = deckView();
+  L.innerHTML = html; document.body.style.overflow = "hidden";
+  if (t === "deck") bindSwipe();
+  if (t === "sync") loadHistory();
+  if (ui.layer.focus) { const f = $(ui.layer.focus, L); if (f) f.focus(); ui.layer.focus = null; }
+}
+function itemSheet(it){
+  const c = it.room ? it.room.color : "#6b4ef6", f = FILE_OF[it.kind], id = esc(it.id);
+  let h = `<div class="shead"><span class="pill" style="--c:${c}">${esc(KIND_NAME[it.kind])}${it.room ? ` · ${esc(it.room.name)}` : ""}</span>${it.kind === "quest" ? `<span class="pill time">${it.doneWeek} of ${it.per} this week</span>` : ""}${it.status !== "open" && it.status ? `<span class="pill time">${esc(it.status)}</span>` : ""}${closeBtn}</div>
+    <textarea class="title-in" rows="2" data-field="title" aria-label="Title">${esc(it.title)}</textarea>`;
+  if (it.kind === "challenge") h += `<div><div class="lbl">What's in the way</div><textarea rows="3" data-field="in_the_way" placeholder="In your words">${esc(it.in_the_way)}</textarea></div>
+    <div><div class="lbl">One small step ${it.step_from && it.step_from !== "jiv" ? `<span class="pill guess">idea from ${esc(it.step_from)}</span>` : ""}</div><input class="field" data-field="small_step" value="${esc(it.small_step)}" placeholder="Something you can do in 10 minutes"></div>`;
+  if (it.kind === "idea") h += `<div><div class="lbl">Next step</div><input class="field" data-field="next_step" value="${esc(it.next_step)}" placeholder="The first thing to do"></div>`;
+  if (it.kind !== "challenge") h += `<div><div class="lbl">Room</div><div class="chips">${M.rooms.map(r => `<button class="chip" style="--c:${r.color}" aria-pressed="${it.room === r}" data-act="set" data-field="room" data-v="${esc(r.name)}">${esc(r.name)}</button>`).join("")}</div></div>`;
+  h += `<div><div class="lbl">${it.kind === "challenge" ? "Time for the step" : it.kind === "quest" ? "Time each go" : "Time"} ${it.guess ? `<span class="pill guess">guess</span>` : ""}</div><div class="chips">${TIME_CHIPS.map(m => `<button class="chip" aria-pressed="${it.minutes === m}" data-act="set" data-field="minutes" data-v="${m}">${fmt(m)}</button>`).join("")}${it.guess ? `<button class="chip" style="--c:var(--good)" aria-pressed="true" data-act="confirm-time">${ic("check")} Looks right</button>` : ""}</div></div>`;
+  if (it.kind === "todo") h += `<div><div class="lbl">When</div><div class="chips">${WHENS.map(w => `<button class="chip" aria-pressed="${it.lane === w.id}" data-act="set" data-field="when" data-v="${w.id}">${w.name}</button>`).join("")}${it.when ? `<button class="chip" data-act="set" data-field="when" data-v="none">Not planned</button>` : ""}</div></div>`;
+  if (it.kind === "quest") h += `<div><div class="lbl">Times a week</div><div class="stepper"><button data-act="per" data-d="-1" aria-label="Fewer">−</button><span>${it.per} a week</span><button data-act="per" data-d="1" aria-label="More">+</button></div></div>`;
+  const acts = [];
+  if (it.kind === "todo" && it.status === "open") acts.push(`<button class="btn good" data-act="move" data-a="done" data-kind="todo" data-id="${id}">${ic("check")} Done</button>`);
+  if (it.kind === "quest") acts.push(it.doneToday ? `<span class="pill time">${ic("check")} Done today</span>` : `<button class="btn good" data-act="move" data-a="done" data-kind="quest" data-id="${id}">${ic("check")} Done today</button>`);
+  if (it.kind === "challenge" && it.small_step) acts.push(`<button class="btn good" data-act="move" data-a="done" data-kind="challenge" data-id="${id}">${ic("check")} Did the step</button>`);
+  if (it.kind === "idea") { acts.push(`<button class="btn ghost" data-act="share" data-id="${id}">${ic("share")} Send out</button>`); if (it.next_step) acts.push(`<button class="btn" data-act="todo-from-idea" data-id="${id}">${ic("plus")} Make it a to-do</button>`); }
+  if (it.kind === "challenge") acts.push(`<button class="btn ghost" data-act="status" data-v="done">Finished it</button>`);
+  if (it.status === "open" || !it.status) acts.push(`<button class="btn ghost" data-act="status" data-v="dropped">Let it go</button>`);
+  else acts.push(`<button class="btn ghost" data-act="status" data-v="open">Bring it back</button>`);
+  h += `<div class="acts">${acts.join("")}</div><div class="meta">${it.added ? `Added ${prettyDay(it.added)}` : ""}${it.from ? ` by ${esc(it.from)}` : ""} · data/${f}.csv · ${id}</div>`;
+  return sheetWrap(h, it.title);
+}
+function roomSheet(rid){
+  const s = M.roomStats.find(x => x.room.id === rid); if (!s) return "";
+  const qs = M.open.quests.filter(q => q.room === s.room), ts = M.open.todos.filter(t => t.room === s.room);
+  const dots = q => Array.from({length: q.per}, (_, i) => `<span class="rdot" style="--c:${i < q.doneWeek ? s.room.color : "var(--line)"}"></span>`).join("");
+  return sheetWrap(`<div class="shead"><span class="rdot" style="--c:${s.room.color};width:16px;height:16px"></span><h2>${esc(s.room.name)}</h2>${closeBtn}</div>
+    <p class="muted" style="margin:0">${s.target ? `${s.done} of ${s.target} this week. The lamp comes on at half.` : s.tdw ? `${s.tdw} done this week.` : "Nothing done here this week yet. That's fine."}</p>
+    ${qs.length ? `<div><div class="lbl">Quests</div>${qs.map(q => `<div class="it"><button class="tl" style="text-align:left" data-act="open" data-kind="quest" data-id="${esc(q.id)}">${esc(q.title)}</button><span style="display:flex;gap:3px">${dots(q)}</span>${q.doneToday ? `<span class="round go" title="Done today">${ic("check")}</span>` : `<button class="round" aria-label="Done today" title="Done today" data-act="move" data-a="done" data-kind="quest" data-id="${esc(q.id)}">${ic("check")}</button>`}</div>`).join("")}</div>` : ""}
+    ${ts.length ? `<div><div class="lbl">To-dos</div>${ts.map(t => itemRow(t)).join("")}</div>` : ""}
+    <button class="btn ghost" data-act="add" data-kind="todo" data-room="${esc(s.room.name)}">${ic("plus")} Add to ${esc(s.room.name)}</button>`, s.room.name);
+}
+function addSheet(){
+  const d = ui.addDraft;
+  const kinds = [["todo", "To-do"], ["idea", "Idea"], ["quest", "Quest"], ["challenge", "Big quest"]];
+  return sheetWrap(`<form data-form="add" style="display:grid;gap:14px">
+    <div class="shead"><h2>Add something</h2>${closeBtn}</div>
+    <div style="display:flex;gap:8px;align-items:flex-start"><textarea rows="3" name="t" data-draft-text placeholder="${d.kind === "idea" ? "Your idea, in your words" : "What is it?"}" aria-label="What to add">${esc(d.text)}</textarea>${micBtn("add")}</div>
+    <div class="chips">${kinds.map(([k, n]) => `<button type="button" class="chip" aria-pressed="${d.kind === k}" data-act="draft" data-k="kind" data-v="${k}">${n}</button>`).join("")}</div>
+    ${d.kind !== "challenge" ? `<div><div class="lbl">Room</div><div class="chips">${M.rooms.map(r => `<button type="button" class="chip" style="--c:${r.color}" aria-pressed="${d.room === r.name}" data-act="draft" data-k="room" data-v="${esc(r.name)}">${esc(r.name)}</button>`).join("")}</div></div>` : ""}
+    ${d.kind !== "challenge" ? `<div><div class="lbl">${d.kind === "quest" ? "Time each go" : "Time guess"}</div><div class="chips">${[5, 15, 30, 60, 120, 240].map(m => `<button type="button" class="chip" aria-pressed="${d.minutes === m}" data-act="draft" data-k="minutes" data-v="${m}">${fmt(m)}</button>`).join("")}</div></div>` : ""}
+    ${d.kind === "todo" ? `<div><div class="lbl">When</div><div class="chips">${WHENS.map(w => `<button type="button" class="chip" aria-pressed="${d.when === w.id}" data-act="draft" data-k="when" data-v="${w.id}">${w.name}</button>`).join("")}</div></div>` : ""}
+    ${d.kind === "quest" ? `<div><div class="lbl">Times a week</div><div class="stepper"><button type="button" data-act="draft" data-k="per" data-v="${Math.max(1, d.per - 1)}">−</button><span>${d.per} a week</span><button type="button" data-act="draft" data-k="per" data-v="${Math.min(7, d.per + 1)}">+</button></div></div>` : ""}
+    <button class="btn" type="submit">${ic("plus")} Add ${d.kind === "challenge" ? "big quest" : d.kind === "todo" ? "to-do" : d.kind}</button>
+    <p class="meta" style="margin:0">Goes into data/${FILE_OF[d.kind]}.csv on GitHub. One change, one commit.</p>
+  </form>`, "Add something");
+}
+function syncSheet(){
+  const repoUrl = `https://github.com/${cfg.owner}/${cfg.repo}`;
+  return sheetWrap(`<div class="shead"><span class="sync ${status.kind}" style="box-shadow:none;background:var(--soft)"><span class="dot"></span>${esc(status.text)}</span>${closeBtn}</div>
+    <p style="margin:0">Your lists live in <a href="${repoUrl}/tree/${encodeURIComponent(cfg.branch)}/data" target="_blank" rel="noopener">${esc(cfg.owner)}/${esc(cfg.repo)}/data</a>. Each change you make here is one commit there. Agents that change the files show up here within a minute.</p>
+    ${status.err ? `<p class="err" style="margin:0">${esc(errText(status.err))}</p>` : ""}
+    ${queue.length ? `<div><div class="lbl">Waiting to save</div><div class="hist">${queue.map(o => `<a><b>${esc(o.msg)}</b><span>${o.hold ? "planning" : o.opId === inflight ? "saving" : "soon"}</span></a>`).join("")}</div></div>` : ""}
+    <div class="acts">${queue.length ? `<button class="btn" data-act="sendnow">Save now</button>` : ""}<button class="btn ghost" data-act="refresh">${ic("refresh")} Check GitHub</button></div>
+    <div><div class="lbl">Latest changes</div><div class="hist" id="hist"><span class="muted small">Loading…</span></div></div>
+    <div class="acts" style="justify-content:space-between;align-items:center"><span class="meta">App ${APP_VERSION} · <a href="https://github.com/jivtesh/jiv2027-app" target="_blank" rel="noopener">app code</a></span><button class="btn ghost sm" data-act="lockask">${ic("lock")} Lock this device</button></div>`, "Sync");
+}
+const errText = e => e.status === 0 ? "Offline. Changes wait on this device and go up when you're back." : e.status === 401 ? "GitHub doesn't accept the key any more. Lock this device and add a new key." : e.status === 403 ? "The key can read but not write, or GitHub is busy. Check the key has Contents: Read and write." : e.status === 404 ? "The key can't see the repo. Make a key for the jiv2027 repo." : `GitHub said ${e.status}. Trying again soon.`;
+async function loadHistory(){
+  const box = $("#hist"); if (!box) return;
+  const fresh = ui.hist && Date.now() - ui.hist.at < 30000;
+  if (!fresh) { try { ui.hist = {at: Date.now(), list: await gh(`${R()}/commits?path=data&per_page=12&sha=${encodeURIComponent(cfg.branch)}`)}; } catch { ui.hist = {at: Date.now(), list: []}; } }
+  const el = $("#hist"); if (!el) return;
+  el.innerHTML = ui.hist.list.map(c => `<a href="${esc(c.html_url)}" target="_blank" rel="noopener"><b style="font-weight:600">${esc(c.commit.message.split("\n")[0])}</b><span>${esc((c.commit.author && c.commit.author.name) || "")}, ${esc(ago(c.commit.author.date))}</span></a>`).join("") || `<span class="muted small">Nothing to show.</span>`;
+}
+function lockSheet(){
+  return sheetWrap(`<div class="shead"><h2>Lock this device?</h2>${closeBtn}</div>
+    <p style="margin:0">This removes the key and the saved copy of your lists from this device. Your data on GitHub stays as it is.${queue.length ? ` <b>${queue.length} change${queue.length > 1 ? "s" : ""} not saved yet will be lost.</b>` : ""}</p>
+    <p class="muted small" style="margin:0">Lost a phone? Delete its key on GitHub: Settings, Developer settings, Fine-grained tokens.</p>
+    <div class="acts"><button class="btn" data-act="lock">${ic("lock")} Lock</button><button class="btn ghost" data-act="close">Cancel</button></div>`, "Lock");
+}
+
+/* ---------- review deck: one card at a time ---------- */
+function deckStart(mode){
+  const order = {none: 0, tonight: 1, week: 2, next: 3, after: 4, later: 5, someday: 6};
+  let items;
+  if (mode === "plan") items = [...M.open.todos].sort((a, b) => order[a.lane] - order[b.lane] || (a.added < b.added ? -1 : 1));
+  else if (mode === "quests") items = M.open.quests.filter(q => q.guess || q.noTime);
+  else items = M.open.todos.filter(t => t.guess || t.noTime);
+  if (!items.length) { toast("Nothing to check here."); return; }
+  ui.deck = {mode, kind: mode === "quests" ? "quest" : "todo", ids: items.map(x => x.id), i: 0, picks: {}};
+  openLayer({type: "deck"});
+}
+function deckPick(patch, advance = true, dir = "r"){
+  const d = ui.deck, id = d.ids[d.i], it = findItem(d.kind, id); if (!it) return;
+  d.picks[id] = Object.assign(d.picks[id] || {title: it.title}, patch);
+  deckSave();
+  if (advance) { const card = $(".dcard"); if (card) card.classList.add(dir === "l" ? "out-l" : "out-r"); setTimeout(() => { d.i++; refreshLayer(true); }, 200); }
+  else refreshLayer(true);
+}
+function deckSave(){
+  const d = ui.deck, f = d.kind === "quest" ? "quests" : "todos", ch = [];
+  for (const [id, p] of Object.entries(d.picks)) {
+    const v = {};
+    if (p.when !== undefined) v.when = p.when;
+    if (p.minutes != null) { v.minutes = String(p.minutes); v.minutes_from = "jiv"; } else if (p.confirmed) v.minutes_from = "jiv";
+    if (p.status) { v.status = p.status; if (p.status === "done") v.done_on = M.today; }
+    if (Object.keys(v).length) ch.push({t: "set", f, id, v});
+    if (p.status === "done") ch.push({t: "append", f: "log", v: {date: M.today, time: hhmm(), item_id: id, item: p.title, action: "done"}});
+  }
+  const n = Object.keys(d.picks).length, noun = d.kind === "quest" ? (n === 1 ? "quest" : "quests") : (n === 1 ? "to-do" : "to-dos");
+  enqueue(d.mode === "plan" ? `Plan review: ${n} ${noun}` : `Check times: ${n} ${noun}`, ch, {key: "deck", hold: true, toastMsg: false});
+}
+function deckClose(){
+  const d = ui.deck; ui.layer = null; ui.deck = null; refreshLayer(true);
+  const op = queue.find(o => o.key === "deck");
+  if (!op) return;
+  if (!op.changes.length) { queue = queue.filter(o => o !== op); saveQueue(); rebuild(); render(); setStatus(); return; }
+  op.hold = false; op.ready = Date.now() + 5000; saveQueue(); scheduleSync(5100); setStatus(); render();
+  toast(`${op.msg}. Saving to GitHub.`, {label: "Undo", fn: () => unqueue(op.opId)});
+  if (d && d.mode === "plan") celebrate();
+}
+function deckView(){
+  const d = ui.deck, n = d.ids.length;
+  const top = `<div class="dtop"><button class="round" data-act="close" aria-label="Close">${ic("x")}</button><div class="dprog"><i style="width:${Math.min(100, d.i / n * 100)}%"></i></div><span class="small muted">${Math.min(d.i + 1, n)} of ${n}</span></div>`;
+  if (d.i >= n) {
+    let body;
+    if (d.mode === "plan") {
+      const lanes = ["tonight", "week", "next", "after", "later", "someday", "none"];
+      const by = Object.fromEntries(lanes.map(l => [l, M.open.todos.filter(t => t.lane === l)]));
+      body = `<div class="sum">${lanes.filter(l => by[l].length).map(l => `<div><span>${LANE_NAME[l]}</span><span>${by[l].length} · ${fmtTotal(sum(by[l], t => t.eff))}</span></div>`).join("")}</div>`;
+    } else body = `<p style="margin:0">${Object.keys(d.picks).length} times checked.</p>`;
+    return `<div class="deck">${top}<div class="dcard" style="--c:#6b4ef6"><h2>${d.mode === "plan" ? "Your plan" : "All checked"}</h2>${body}<button class="btn" data-act="close">${ic("check")} Save and close</button></div></div>`;
+  }
+  const it = findItem(d.kind, d.ids[d.i]);
+  if (!it) { d.i++; return deckView(); }
+  const c = it.room ? it.room.color : "#6b4ef6", p = d.picks[it.id] || {};
+  const times = (d.kind === "quest" ? [5, 10, 15, 20, 30, 45, 60, 90, 120] : [5, 10, 15, 30, 60, 90, 120, 180, 240]);
+  return `<div class="deck">${top}
+    <div class="dcard" style="--c:${c}">
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill" style="--c:${c}">${esc(it.room ? it.room.name : KIND_NAME[it.kind])}</span>${it.kind === "quest" ? `<span class="pill time">${it.per} a week</span>` : ""}${it.lane && it.lane !== "none" ? `<span class="pill time">Now: ${LANE_NAME[it.lane]}</span>` : ""}${it.wish ? `<span class="pill time">wish</span>` : ""}</div>
+      <h2>${esc(it.title)}</h2>
+      <div><div class="lbl">${it.kind === "quest" ? "Time each go" : "How long"} ${it.guess && !p.confirmed && p.minutes == null ? `<span class="pill guess">guess</span>` : ""}</div>
+        <div class="chips">${times.map(m => `<button class="chip" aria-pressed="${it.minutes === m}" data-act="deck-time" data-v="${m}">${fmt(m)}</button>`).join("")}${it.guess && !p.confirmed && p.minutes == null ? `<button class="chip" style="--c:var(--good)" aria-pressed="true" data-act="deck-ok">${ic("check")} Looks right</button>` : ""}</div></div>
+      ${d.mode === "plan" ? `<div><div class="lbl">When</div><div class="whens">${WHENS.map(w => `<button class="${w.id === "tonight" ? "tonight" : ""}" aria-pressed="${it.lane === w.id}" data-act="deck-when" data-v="${w.id}">${w.name}</button>`).join("")}</div></div>
+        <div class="acts" style="justify-content:space-between"><button class="btn ghost sm" data-act="deck-back" ${d.i ? "" : "disabled"}>Back</button><span class="acts"><button class="btn ghost sm" data-act="deck-status" data-v="done">Done already</button><button class="btn ghost sm" data-act="deck-status" data-v="dropped">Let it go</button><button class="btn ghost sm" data-act="deck-skip">Skip</button></span></div>`
+      : `<div class="acts" style="justify-content:space-between"><button class="btn ghost sm" data-act="deck-back" ${d.i ? "" : "disabled"}>Back</button><button class="btn sm" data-act="deck-skip">Next</button></div>`}
+    </div>
+    <p class="hint">${d.mode === "plan" ? "Swipe right for this week, left for later." : "Swipe left or right for the next one."}</p></div>`;
+}
+function bindSwipe(){
+  const card = $(".deck .dcard"); if (!card || !ui.deck || ui.deck.i >= ui.deck.ids.length) return;
+  let x0 = null, dx = 0;
+  card.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; x0 = e.clientX; dx = 0; card.setPointerCapture(e.pointerId); card.style.transition = "none"; });
+  card.addEventListener("pointermove", e => { if (x0 == null) return; dx = e.clientX - x0; card.style.transform = `translateX(${dx}px) rotate(${dx / 20}deg)`; });
+  const end = () => { if (x0 == null) return; x0 = null; card.style.transition = ""; card.style.transform = "";
+    if (Math.abs(dx) > 80) { if (ui.deck.mode === "plan") deckPick({when: whenValue(dx > 0 ? "week" : "later")}, true, dx > 0 ? "r" : "l"); else { ui.deck.i++; refreshLayer(true); } } };
+  card.addEventListener("pointerup", end); card.addEventListener("pointercancel", end);
+}
+/* ---------- actions ---------- */
+const CSV_NAME = {todo: "to-do", quest: "quest", idea: "idea", challenge: "challenge"};
+function saveField(it, field, value){
+  const f = FILE_OF[it.kind], v = {}; let msg;
+  value = String(value ?? "");
+  if (field === "title") { const t = value.trim(); if (!t || t === it.title) return; v[it.kind === "idea" ? "idea" : "title"] = t; msg = `Rename ${CSV_NAME[it.kind]}: ${it.title} to ${t}`; }
+  else if (field === "room") { if (it.room && it.room.name === value) return; v.room = value; msg = `Move to ${value}: ${it.title}`; }
+  else if (field === "minutes") { const m = parseInt(value); if (it.kind === "challenge") v.step_minutes = String(m); else { v.minutes = String(m); v.minutes_from = "jiv"; } msg = `Set time: ${it.title}, ${fmt(m)}`; }
+  else if (field === "when") { v.when = whenValue(value); msg = value === "none" ? `Unplan: ${it.title}` : `Plan for ${LANE_NAME[value].toLowerCase()}: ${it.title}`; }
+  else if (field === "in_the_way") { if (value.trim() === it.in_the_way) return; v.in_the_way = value.trim(); msg = `What's in the way of ${it.title}`; }
+  else if (field === "small_step") { if (value.trim() === it.small_step) return; v.small_step = value.trim(); v.step_from = "jiv"; msg = `New small step for ${it.title}: ${value.trim()}`; }
+  else if (field === "next_step") { if (value.trim() === it.next_step) return; v.next_step = value.trim(); msg = `Next step for idea: ${value.trim()}`; }
+  else return;
+  enqueue(msg, [{t: "set", f, id: it.id, v}], {key: `edit:${f}:${it.id}:${field}`});
+}
+function doMove(kind, id, action, el){
+  const it = findItem(kind, id); if (!it) return;
+  if (kind === "quest" && action === "done" && it.doneToday) { toast("Already counted today."); return; }
+  const item = kind === "challenge" ? `${it.title}: ${it.small_step}` : it.title;
+  const changes = [{t: "append", f: "log", v: {date: M.today, time: hhmm(), item_id: it.id, item, action}}];
+  if (kind === "todo" && action === "done") changes.unshift({t: "set", f: "todos", id: it.id, v: {status: "done", done_on: M.today}});
+  const msg = action === "done" ? (kind === "quest" ? `Done today: ${it.title}` : kind === "challenge" ? `Small step done: ${it.small_step}` : `Done: ${it.title}`) : `${action === "later" ? "Later" : "Not today"}: ${it.title}`;
+  if (action === "done") celebrate(el);
+  if (kind === "todo" && action === "done" && ui.layer && ui.layer.type === "item") ui.layer = null;
+  enqueue(msg, changes);
+}
+function addThing(){
+  const d = ui.addDraft, text = (d.text || "").trim();
+  if (!text) { toast("Type or say something first."); return; }
+  const f = FILE_OF[d.kind], id = nextDateId((view[f] ? view[f].rows : []).map(r => r.v.id), M.today);
+  let v;
+  if (d.kind === "todo") v = {id, title: text, room: d.room, status: "open", done_on: "", minutes: "", wish: "", from: "jiv", added: M.today};
+  else if (d.kind === "quest") v = {id, title: text, room: d.room, times_per_week: String(d.per), status: "open", minutes: "", from: "jiv", added: M.today};
+  else if (d.kind === "idea") v = {id, idea: text, room: d.room, added: M.today, ...(view.ideas && view.ideas.header.includes("status") ? {status: "open"} : {})};
+  else v = {id, title: text, in_the_way: "", small_step: "", step_minutes: "", step_from: "", status: "open", added: M.today};
+  if (d.minutes != null && d.kind !== "challenge") { v.minutes = String(d.minutes); v.minutes_from = "jiv"; }
+  if (d.kind === "todo" && d.when) v.when = whenValue(d.when);
+  ui.layer = null; ui.addDraft = null;
+  enqueue(`Add ${CSV_NAME[d.kind]}: ${text}`, [{t: "add", f, v}]);
+  celebrate($(".fab") || $("#deskfab"));
+}
+async function shareIdea(it){
+  const text = it.next_step ? `${it.title}\nNext step: ${it.next_step}` : it.title;
+  try { if (navigator.share) { await navigator.share({text}); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); toast("Copied. Paste it anywhere."); } catch { toast("Couldn't copy on this device."); }
+}
+function dictate(btn){
+  const box = btn.closest("form") || btn.closest(".sheet"); const field = box && (box.querySelector("textarea") || box.querySelector("input[name=t]"));
+  if (!field || !SR) return;
+  const rec = new SR(); rec.lang = "en-GB"; rec.interimResults = false; rec.maxAlternatives = 1;
+  btn.style.background = "var(--accent2)"; btn.style.color = "#fff";
+  rec.onresult = e => { const t = e.results[0][0].transcript; field.value = (field.value ? field.value.trim() + " " : "") + t; field.dispatchEvent(new Event("input", {bubbles: true})); };
+  rec.onend = () => { btn.style.background = ""; btn.style.color = ""; };
+  rec.onerror = () => toast("Couldn't hear that. Try again, or type.");
+  try { rec.start(); } catch {}
+}
+function checkin(){
+  const e = ENERGY.find(x => x.id === ui.energy); if (!e) return;
+  const mins = ui.mins || 30;
+  const offered = pickOffers(e.id, mins).filter(x => x.kind !== "rest").map(x => x.kind === "challenge" ? x.small_step : x.title).join("; ");
+  enqueue(`Check-in: ${e.name.toLowerCase()}, ${fmt(mins)}`, [{t: "append", f: "checkins", v: {date: M.today, energy: e.id, minutes: String(mins), offered}}], {key: `checkin:${M.today}`, toastMsg: `Checked in: ${e.name}, ${fmt(mins)}`});
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act, ds = el.dataset;
+  if (a === "scrim" && e.target !== el) return;
+  const cur = ui.layer && ui.layer.type === "item" ? findItem(ui.layer.kind, ui.layer.id) : null;
+  switch (a) {
+    case "tab": ui.tab = ds.tab; ui.fill = null; saveUi(); render(); window.scrollTo(0, 0); break;
+    case "energy": ui.energy = ds.e; if (!ui.mins) { const l = todayCheckin(); ui.mins = (l && parseInt(l.minutes)) || 30; } render(); checkin(); break;
+    case "mins": ui.mins = +ds.m; render(); if (ui.energy) checkin(); break;
+    case "move": doMove(ds.kind, ds.id, ds.a, el); break;
+    case "open": openLayer({type: "item", kind: ds.kind, id: ds.id}); break;
+    case "room": openLayer({type: "room", id: ds.room}); break;
+    case "add": ui.addDraft = {kind: ds.kind || "todo", text: "", room: ds.room || "", minutes: null, when: "", per: 1}; openLayer({type: "add", focus: "textarea"}); break;
+    case "draft": { const d = ui.addDraft; const k = ds.k; let v = ds.v; if (k === "minutes" || k === "per") v = +v; d[k] = (d[k] === v && k !== "kind" && k !== "per") ? (k === "minutes" ? null : "") : v; refreshLayer(true); break; }
+    case "close": case "scrim": closeLayer(); break;
+    case "set": if (cur) saveField(cur, ds.field, ds.v); break;
+    case "confirm-time": if (cur) enqueue(`Time looks right: ${cur.title}, ${fmt(cur.minutes)}`, [{t: "set", f: FILE_OF[cur.kind], id: cur.id, v: {minutes_from: "jiv"}}]); break;
+    case "per": if (cur) { const n = Math.min(7, Math.max(1, cur.per + +ds.d)); if (n !== cur.per) enqueue(`Set target: ${cur.title}, ${n} a week`, [{t: "set", f: "quests", id: cur.id, v: {times_per_week: String(n)}}], {key: `edit:quests:${cur.id}:per`}); } break;
+    case "status": if (cur) { const v = {status: ds.v}; const word = ds.v === "dropped" ? "Let go" : ds.v === "done" ? "Finished" : "Back"; enqueue(`${word}: ${cur.title}`, [{t: "set", f: FILE_OF[cur.kind], id: cur.id, v}]); if (ds.v !== "open") { ui.layer = null; refreshLayer(true); } if (ds.v === "done") celebrate(el); } break;
+    case "share": { const it = findItem("idea", ds.id); if (it) shareIdea(it); break; }
+    case "todo-from-idea": { const it = findItem("idea", ds.id); if (!it) break; const id = nextDateId((view.todos ? view.todos.rows : []).map(r => r.v.id), M.today);
+      enqueue(`Add to-do: ${it.next_step}`, [{t: "add", f: "todos", v: {id, title: it.next_step, room: it.room ? it.room.name : "", status: "open", done_on: "", minutes: "", wish: "", from: "jiv", added: M.today, when: whenValue("week")}}], {toastMsg: "Added to this week's to-dos"}); break; }
+    case "flip": ui.flipped = true; el.closest(".flip").classList.add("on"); break;
+    case "wild": enqueue(`Surprise card: ${ds.a}`, [{t: "append", f: "log", v: {date: M.today, time: hhmm(), item_id: `wild:${M.today}`, item: "Surprise card", action: ds.a}}]); if (ds.a === "done") celebrate(el); break;
+    case "mapmode": ui.mapMode = ds.m; saveUi(); render(); break;
+    case "deck": deckStart(ds.mode); break;
+    case "deck-time": deckPick({minutes: +ds.v}, false); break;
+    case "deck-ok": deckPick({confirmed: true}, ui.deck.mode !== "plan"); break;
+    case "deck-when": deckPick({when: whenValue(ds.v)}, true, ds.v === "later" || ds.v === "someday" ? "l" : "r"); break;
+    case "deck-status": deckPick({status: ds.v}, true, ds.v === "done" ? "r" : "l"); if (ds.v === "done") celebrate(el); break;
+    case "deck-skip": ui.deck.i++; refreshLayer(true); break;
+    case "deck-back": ui.deck.i = Math.max(0, ui.deck.i - 1); refreshLayer(true); break;
+    case "evening": ui.evening = +ds.m; ui.fill = null; saveUi(); render(); break;
+    case "fill": ui.fill = fillEvening(ui.evening); render(); break;
+    case "planfill": { const f = ui.fill || []; ui.fill = null; if (!f.length) break; enqueue(`Plan tonight: ${f.map(t => t.title).join(", ")}`, f.map(t => ({t: "set", f: "todos", id: t.id, v: {when: M.today}}))); celebrate(el); break; }
+    case "free": { const h = Math.min(60, Math.max(1, Math.round(M.freeWeek / 60) + +ds.d)); enqueue(`Set free time: ${h} h a week`, [{t: "setting", key: "free_hours_per_week", value: String(h)}], {key: "free", toastMsg: `Free time: ${h} h a week`}); break; }
+    case "sync": openLayer({type: "sync"}); break;
+    case "sendnow": queue.forEach(o => { o.ready = 0; o.hold = false; }); saveQueue(); scheduleSync(0); toast("Saving now"); break;
+    case "refresh": case "retry": ui.hist = null; refresh().then(() => { if (ui.layer && ui.layer.type === "sync") refreshLayer(true); }); break;
+    case "lockask": openLayer({type: "lock"}); break;
+    case "relock": case "lock": wipe(); location.reload(); break;
+    case "mic": dictate(el); break;
+  }
+});
+document.addEventListener("keydown", e => {
+  const t = e.target;
+  if ((e.key === "Enter" || e.key === " ") && t.getAttribute && t.getAttribute("role") === "button" && t.tagName !== "BUTTON") { e.preventDefault(); t.dispatchEvent(new MouseEvent("click", {bubbles: true})); return; }
+  if (e.key === "Escape" && ui.layer) { closeLayer(); return; }
+  if (/INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;
+  if (ui.layer && ui.layer.type === "deck" && ui.deck && ui.deck.i < ui.deck.ids.length) {
+    if (e.key === "ArrowRight" && ui.deck.mode === "plan") deckPick({when: whenValue("week")}, true, "r");
+    if (e.key === "ArrowLeft" && ui.deck.mode === "plan") deckPick({when: whenValue("later")}, true, "l");
+    return;
+  }
+  if (!ui.layer && cfg && M && (e.key === "n" || e.key === "+")) { e.preventDefault(); $("#deskfab").click(); }
+});
+document.addEventListener("input", e => { if (e.target.matches("[data-draft-text]") && ui.addDraft) ui.addDraft.text = e.target.value; });
+document.addEventListener("change", e => {
+  const el = e.target; if (!el.dataset || !el.dataset.field || !ui.layer || ui.layer.type !== "item") return;
+  const it = findItem(ui.layer.kind, ui.layer.id); if (it) saveField(it, el.dataset.field, el.value);
+});
+document.addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, kind = f.dataset.form;
+  if (kind === "add") addThing();
+  else if (kind === "idea") { const t = f.t.value.trim(); if (!t) return; ui.addDraft = {kind: "idea", text: t, room: "", minutes: null, when: "", per: 1}; addThing(); }
+  else if (kind === "connect") connect(f);
+});
+let dragId = null;
+document.addEventListener("dragstart", e => { const it = e.target.closest && e.target.closest(".it[draggable]"); if (it) { dragId = it.dataset.id; e.dataTransfer.effectAllowed = "move"; } });
+document.addEventListener("dragover", e => { const l = e.target.closest && e.target.closest(".lane"); if (l && dragId) { e.preventDefault(); $$(".lane.drop").forEach(x => x !== l && x.classList.remove("drop")); l.classList.add("drop"); } });
+document.addEventListener("drop", e => { const l = e.target.closest && e.target.closest(".lane"); $$(".lane.drop").forEach(x => x.classList.remove("drop")); if (l && dragId) { e.preventDefault(); const it = findItem("todo", dragId); if (it && it.lane !== l.dataset.lane) saveField(it, "when", l.dataset.lane); } dragId = null; });
+let rsz; addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(() => { if (ui.tab === "time") drawTreemap(); }, 120); });
+
+/* ---------- setup and start ---------- */
+function keyUrl(owner, repo){
+  const dev = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) ? "phone" : "PC";
+  const p = new URLSearchParams({name: `Jiv 2027 app (${dev})`, description: `Lets the Jiv 2027 app read and change the lists in ${owner}/${repo}. Pick only that repo.`, target_name: owner, expires_in: "366", contents: "write"});
+  return `https://github.com/settings/personal-access-tokens/new?${p}`;
+}
+function renderSetup(err){
+  $("#bnav").hidden = true; $("#deskfab").hidden = true; $("#sync").hidden = true; $("#dtabs").innerHTML = "";
+  const owner = "jivtesh", repo = "jiv2027";
+  $("#main").innerHTML = `<div class="setup">
+    <span class="logo">27</span>
+    <h1>Jiv 2027</h1>
+    <p style="margin:0;font-size:16px">Your lists stay in your private GitHub repo. This app reads and changes them with a key that only you have.</p>
+    <ol>
+      <li><div><b>Make a key on GitHub.</b> Under <i>Repository access</i>, pick <b>Only select repositories</b> and choose <b>${repo}</b>. The rest is filled in for you.</div><a class="btn" id="keyLink" href="${keyUrl(owner, repo)}" target="_blank" rel="noopener">Make a key</a></li>
+      <li><form data-form="connect" style="display:grid;gap:10px">
+        <div><b>Paste the key here.</b></div>
+        <input class="field" name="token" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="GitHub key" required>
+        <label class="check"><input type="checkbox" name="remember" checked> Remember on this device</label>
+        <details><summary class="small muted">A different repo</summary><div style="display:grid;gap:8px;margin-top:8px"><input class="field" name="repo" value="${owner}/${repo}" aria-label="Repo"><input class="field" name="branch" value="main" aria-label="Branch"></div></details>
+        ${err ? `<div class="err">${esc(err)}</div>` : ""}
+        <button class="btn" type="submit">Open my lists</button>
+      </form></li>
+    </ol>
+    <p class="muted small" style="margin:0">The key stays on this device and only works for the repo you pick. You can delete it on GitHub any time. Nothing about you is stored in this app's code.</p>
+  </div>`;
+}
+async function connect(f){
+  const token = f.token.value.trim(), [owner, repo] = (f.repo.value.trim() || "jivtesh/jiv2027").split("/");
+  const branch = f.branch.value.trim() || "main", remember = f.remember.checked;
+  const btn = f.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Checking…";
+  cfg = {token, owner, repo, branch, remember};
+  try { await headSha(); }
+  catch (e) { cfg = null; renderSetup(e.status === 401 ? "GitHub doesn't accept that key. Check you copied all of it." : e.status === 404 ? `That key can't see ${owner}/${repo}. Make sure you picked it under Repository access.` : e.status === 0 ? "You look offline." : `GitHub said ${e.status}.`); return; }
+  saveCfg(cfg); boot();
+}
+let pollTimer = null;
+function boot(){
+  cfg = loadCfg();
+  if (!cfg) { renderSetup(); return; }
+  base = readJSON(S(), K.cache); queue = readJSON(S(), K.queue) || []; mine = new Set(readJSON(S(), K.mine) || []);
+  for (const o of queue) if (o.hold) { o.hold = false; o.ready = Date.now() + 2000; }
+  if (queue.some(o => o.key === "deck")) saveQueue();
+  setStatus();
+  if (base) { rebuild(); render(); } else { renderNav(); renderLoading(); }
+  refresh().then(() => { if (queue.length) scheduleSync(800); });
+  clearInterval(pollTimer);
+  pollTimer = setInterval(() => { if (document.visibilityState === "visible") refresh(); }, 60000);
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && cfg) { refresh(); if (queue.length) scheduleSync(500); } });
+addEventListener("online", () => { if (cfg) { status.err = null; scheduleSync(0); refresh(); } });
+setInterval(() => { if (M && M.today !== todayStr()) { rebuild(); render(); } }, 60000);
+boot();
+</script>
+</body>
+</html>

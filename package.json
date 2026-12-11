@@ -1,0 +1,12 @@
+{
+  "name": "jiv2027-app",
+  "private": true,
+  "description": "Jiv 2027 on phone and PC. One HTML file that reads and writes the CSV lists in a private GitHub repo.",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/app.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}
