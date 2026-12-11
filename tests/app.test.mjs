@@ -39,7 +39,11 @@ const url = `http://127.0.0.1:${server.address().port}/index.html`;
 
 let fails = 0;
 const check = (name, ok, extra = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${ok ? "" : "  " + extra}`); if (!ok) fails++; };
-const tab = (p, t) => p.locator(`#bnav [data-tab=${t}]:visible, #dtabs [data-tab=${t}]:visible`).first().click();
+const tab = async (p,t) => {
+  if (["days","slots","wall","year"].includes(t)) return p.locator(`#bnav [data-tab=${t}]:visible, #dtabs [data-tab=${t}]:visible`).first().click();
+  // Keep regression coverage of the original review and time-map helpers.
+  await p.evaluate(t=>{ui.tab=t;render();},t);
+};
 const waitFor = async (fn, ms = 15000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await fn()) return true; await new Promise(r => setTimeout(r, 150)); } return false; };
 
 const st = createMock(files);
@@ -48,9 +52,9 @@ const shots = process.env.SHOTS;
 if (shots) fs.mkdirSync(shots, {recursive: true});
 const errors = [];
 
-async function session(viewport, mobile){
+async function session(viewport, mobile, mock=st){
   const ctx = await browser.newContext({viewport, deviceScaleFactor: 2, isMobile: mobile, hasTouch: mobile, colorScheme: "light"});
-  await routeGitHub(ctx, st);
+  await routeGitHub(ctx, mock);
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push(String(e)));
   page.on("console", m => { if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) errors.push(m.text()); });
@@ -73,6 +77,9 @@ try {
 
   await page.fill("input[name=token]", "test-token");
   await page.click("button[type=submit]");
+  await page.waitForSelector(".day-grid");
+  check("approved three-day view opens first", await page.locator(".day-card").count() === 3);
+  await tab(page,"now");
   await page.waitForSelector(".hero");
   const openTodos = (files["data/todos.csv"].match(/,open,/g) || []).length;
   check("hero counts open to-dos", (await page.textContent(".hero .stats")).includes(`${openTodos}`));
@@ -112,7 +119,7 @@ try {
     await page.fill(".sheet textarea[name=t]", "Buy stamps, the nice ones");
     await page.click(".sheet [data-k=room][data-v=Basement]");
     await page.click(".sheet [data-k=minutes][data-v='15']");
-    await page.click(".sheet [data-k=when][data-v=week]");
+    await page.click(".sheet [data-k=when][data-v=near]");
     await page.click(".sheet button[type=submit]");
     const id = today.replace(/-/g, "") + "a";
     check("new to-do lands with a date id", await waitFor(() => st.file("todos").includes(`${id},"Buy stamps, the nice ones",Basement,open,,15,,jiv,${today},`)), st.file("todos"));
@@ -168,7 +175,7 @@ try {
     const {ctx: c2, page: p2} = await session({width: 1280, height: 900}, false);
     await p2.goto(url);
     await p2.evaluate(() => localStorage.setItem("jiv27.cfg", JSON.stringify({token: "test-token", owner: "jivtesh", repo: "jiv2027", branch: "main", remember: true})));
-    await p2.reload(); await p2.waitForSelector(".hero"); await p2.waitForTimeout(400);
+    await p2.reload(); await p2.waitForSelector(".day-grid"); await tab(p2,"now"); await p2.waitForTimeout(400);
     await p2.screenshot({path: `${shots}/6-now-pc.png`, fullPage: true});
     await tab(p2, "time"); await p2.waitForSelector(".tile");
     await p2.screenshot({path: `${shots}/7-time-pc.png`, fullPage: true});
@@ -176,6 +183,189 @@ try {
     await p2.screenshot({path: `${shots}/8-plan-pc.png`, fullPage: true});
     await c2.close();
   }
+
+  // The complete dataset stays in memory behind the stand-in API, never on the network.
+  const calm=createMock(files);
+  const {ctx:c3,page:p3}=await session({width:1120,height:900},false,calm);
+  await p3.goto(url);
+  await p3.evaluate(()=>localStorage.setItem("jiv27.cfg",JSON.stringify({token:"test-token",owner:"jivtesh",repo:"jiv2027",branch:"main",remember:true})));
+  await p3.reload(); await p3.waitForSelector(".day-grid");
+  check("planner does not seed or change the dataset on load",calm.patches===0);
+  await tab(p3,"wall");
+  const expected=await p3.evaluate(()=>filterNotes(allNotes()).map(noteKey).sort());
+  const seen=new Set();
+  for (let i=0;i<100;i++) {
+    const notes=await p3.locator("main [data-note]").evaluateAll(els=>els.map(e=>e.dataset.note));
+    check(`wall page ${i+1} stays at 12 notes or fewer`,notes.length<=12);
+    for (const key of notes) seen.add(key);
+    const next=p3.locator(".pager button[data-d='1']");
+    if (await next.isDisabled()) break;
+    await next.click();
+  }
+  check("every open CSV item is reachable across pages",JSON.stringify([...seen].sort())===JSON.stringify(expected));
+  await p3.evaluate(()=>{ui.page=0;render();});
+  for (const t of ["days","slots","wall","year"]) {
+    await tab(p3,t);
+    if (shots) await p3.screenshot({path:path.join(shots,`calm-${t}-pc.png`),fullPage:true});
+    check(`${t} has no horizontal overflow on PC`,await p3.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  await p3.setViewportSize({width:390,height:844});
+  for (const t of ["days","slots","wall","year"]) {
+    await tab(p3,t);
+    if (shots) await p3.screenshot({path:path.join(shots,`calm-${t}-phone.png`),fullPage:true});
+    check(`${t} has no horizontal overflow on phone`,await p3.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+
+  if (!real) {
+    const math=await p3.evaluate(()=>{
+      const saved=M, records=M.availability;
+      M={...M,settings:{planner_weekday_hours:"2",planner_weekend_hours:"4",planner_rest_percent:"25",planner_include_quests:"no"},availability:[]};
+      const midnight=yearPerspective(new Date(2026,11,31,23,30));
+      const lastDay=yearPerspective(new Date(2026,11,31,10,0));
+      M.settings.planner_weekday_hours="0";M.settings.planner_weekend_hours="0";
+      const zero=yearPerspective(new Date(2026,11,31,10));
+      Object.assign(M.settings,{"planner_checked:2026-12-30":"yes",planner_rest_percent:"0"});
+      M.availability=[{id:"a",date:"2026-12-30",start:"09:00",end:"12:00",title:"One"},
+        {id:"b",date:"2026-12-30",start:"11:00",end:"14:00",title:"Two"}];
+      const overlap=dayPlan("2026-12-30",new Date(2026,11,30,8));
+      const mapped=yearPerspective(new Date(2026,11,30,8));
+      M.availability.push({id:"bad",date:"2026-12-30",start:"nonsense",end:"15:00"});
+      const invalid=dayPlan("2026-12-30",new Date(2026,11,30,8));
+      M={...M,settings:{planner_weekday_hours:"2",planner_weekend_hours:"4",planner_rest_percent:"25",planner_include_quests:"no"},availability:[]};
+      M.todos=M.todos.map(t=>t.id==="t1"?{...t,when:"2026-12-31"}:t); M.open={...M.open,todos:M.todos.filter(t=>t.status==="open")};
+      const planned=yearPerspective(new Date(2026,11,31,10));
+      const rollover=yearPerspective(new Date(2027,0,1,0));
+      const result={late:midnight.gross,last:[lastDay.gross,lastDay.rest,lastDay.available],zero:zero.available,
+        overlap:overlap.free,mapped:mapped.gross,invalid:invalid.free,planned:[planned.committed,planned.available],
+        missing:planned.missing,rollover:rollover.year,fitKeys:planned.fits.map(noteKey)};
+      M=saved;M.availability=records;render();return result;
+    });
+    check("elapsed last-day hours are excluded",math.late===0);
+    check("year-end rest and free capacity use exact minutes",JSON.stringify(math.last)==="[120,30,90]");
+    check("zero availability stays zero",math.zero===0);
+    check("overlapping busy times counted once",math.overlap===540 && math.mapped===540);
+    check("invalid busy blocks cannot inflate available time",math.invalid===0);
+    check("planned effort is subtracted once",JSON.stringify(math.planned)==="[10,80]" && !math.fitKeys.includes("todo:t1"));
+    check("missing estimates stay separate",math.missing===1);
+    check("year horizon rolls forward without hard-coded 2027",math.rollover===2027);
+
+    await p3.setViewportSize({width:1120,height:900});
+    await tab(p3,"days");
+    await p3.locator("[data-planner-date]").fill("2026-12-30");
+    await p3.locator("[data-planner-date]").dispatchEvent("change");
+    await p3.locator(".day-card").first().getByRole("button",{name:"Busy time",exact:false}).click();
+    await p3.fill('[name=title]',"Workshop");
+    await p3.fill('[name=start]',"11:00");await p3.fill('[name=end]',"23:00");
+    await p3.click('form[data-form=busy] button[type=submit]');
+    check("busy time is an undoable CSV addition",await p3.evaluate(()=>queue.some(o=>o.changes.some(c=>c.f==="availability" && c.t==="add"))));
+    await p3.evaluate(()=>{queue.forEach(o=>o.ready=0);scheduleSync(0);});
+    check("busy time persists to its CSV",await waitFor(()=>calm.file("availability")?.includes("Workshop")));
+
+    await tab(p3,"slots");
+    // The first gap is 09:00-11:00. Give the bike 4 hours, then physically drop it into 2 hours.
+    await p3.evaluate(()=>{saveField(findItem("todo","t3"),"minutes","240");});
+    const source=p3.locator('.sticky[data-kind=todo][data-id=t3]').first();
+    const target=p3.locator('[data-drop="slot:2026-12-30@09:00"]');
+    const a=await source.boundingBox(), b=await target.boundingBox();
+    await p3.mouse.move(a.x+a.width/2,a.y+20);await p3.mouse.down();
+    await p3.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:20});
+    await p3.waitForTimeout(120);await p3.mouse.up();
+    await p3.waitForSelector('.sheet[aria-label="A little too big"]');
+    check("pointer drag offers a split when the note is too big",await p3.getByRole("button",{name:"Split into two",exact:true}).isVisible());
+    await p3.click('[data-act=split]');
+    const split=await p3.evaluate(()=>({parts:M.todos.filter(t=>t.title.startsWith("Fix the bike")),log:serialiseCsv(view.log)}));
+    check("split keeps both parts and total effort",split.parts.length===2 && split.parts.reduce((s,x)=>s+x.minutes,0)===240);
+    check("split places only the part that fits",split.parts.filter(t=>t.when==="2026-12-30" && t.slotStart==="09:00").length===1);
+    await p3.evaluate(()=>{queue.forEach(o=>o.ready=0);scheduleSync(0);});
+    check("split saves both rows in one operation",await waitFor(()=>calm.file("todos").includes("Fix the bike (2/2)")));
+    const persisted=calm.file("todos");
+    await p3.reload();await p3.waitForSelector(".slot-grid");
+    check("slots and notes survive reload",await p3.evaluate(()=>M.todos.some(t=>t.title==="Fix the bike (1/2)" && t.slotStart==="09:00")));
+    check("existing CSV rows stay in order after splitting",persisted.indexOf("t1,")<persisted.indexOf("t2,") && persisted.indexOf("t2,")<persisted.indexOf("t3,"));
+    check("splitting leaves the log byte for byte",calm.file("log")===files["data/log.csv"]);
+
+    await tab(p3,"wall");
+    check("filters stay open when rendering before the toggle event",await p3.evaluate(()=>{
+      document.querySelector(".filter-drawer").open=true;render();
+      return document.querySelector(".filter-drawer").open;
+    }));
+    await p3.selectOption("[data-filter=filterKind]","todo");
+    await p3.fill("[data-search]","dentist");
+    check("search and kind filters work together",await p3.locator("main [data-note]").count()===1);
+    await p3.locator('.sticky[data-id=t1]').click();
+    await p3.fill("[data-field=notes]","Left a message.\nTry again tomorrow.");
+    await p3.click(".sheet [data-act=close]");
+    check("closing after a native text change keeps the sheet closed",await p3.locator(".sheet").count()===0);
+    await p3.evaluate(()=>{queue.forEach(o=>o.ready=0);scheduleSync(0);});
+    check("dictation notes preserve commas and newlines in CSV",await waitFor(()=>calm.file("todos").includes('"Left a message.\nTry again tomorrow."')));
+    await p3.locator('.sticky[data-id=t1] [data-act=move]').click();
+    check("done disappears from open wall",await p3.locator("main [data-note]").count()===0);
+    await p3.locator(".toast button",{hasText:"Undo"}).last().click();
+    check("undo brings the note back",await p3.locator("main [data-note]").count()===1);
+
+    // A touch pointer uses the same drag path, while cancellation must do nothing.
+    await p3.setViewportSize({width:390,height:844});
+    const touch=p3.locator('.sticky[data-id=t1]');
+    await touch.scrollIntoViewIfNeeded();
+    const tr=await touch.boundingBox();
+    await touch.dispatchEvent("pointerdown",{pointerId:77,pointerType:"touch",button:0,clientX:tr.x+20,clientY:tr.y+20});
+    await p3.evaluate(()=>document.dispatchEvent(new PointerEvent("pointercancel",{pointerId:77,pointerType:"touch",bubbles:true})));
+    check("cancelled touch leaves the note unchanged",await p3.evaluate(()=>findItem("todo","t1").status==="open" && !stickyDrag));
+    await p3.locator('[data-act=clear-filters]').click();
+    await p3.locator('[data-act=small-win]').click();
+    check("small win opens an unfinished short note",await p3.evaluate(()=>{const it=findItem(ui.layer.kind,ui.layer.id);return it.minutes<=20 && !finished(it);}));
+    await p3.locator(".sheet [data-act=close]").click();
+
+    const {ctx:c4,page:p4}=await session({width:1120,height:900},true,calm);
+    await p4.goto(url);
+    await p4.evaluate(()=>localStorage.setItem("jiv27.cfg",JSON.stringify({token:"test-token",owner:"jivtesh",repo:"jiv2027",branch:"main",remember:true})));
+    await p4.reload();await p4.waitForSelector(".day-grid");
+    check("a second device reads the saved note",await p4.evaluate(()=>findItem("todo","t1").notes==="Left a message.\nTry again tomorrow."));
+    await tab(p4,"wall");
+    await p4.locator(".filter-drawer summary").click();
+    await p4.selectOption("[data-filter=filterKind]","todo");
+    await p4.fill("[data-search]","dentist");
+    await p4.click('[data-act=wall-by][data-v=time]');
+    const touchSource=p4.locator('.sticky[data-id=t1]'), touchTarget=p4.locator('[data-drop="time:hour"]');
+    await touchSource.scrollIntoViewIfNeeded();
+    const ts=await touchSource.boundingBox(), tt=await touchTarget.boundingBox();
+    const cdp=await c4.newCDPSession(p4), sx=ts.x+30,sy=ts.y+25,ex=tt.x+tt.width/2,ey=tt.y+40;
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:sx,y:sy,id:1}]});
+    for (let i=1;i<=12;i++) {
+      await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:sx+(ex-sx)*i/12,y:sy+(ey-sy)*i/12,id:1}]});
+      await p4.waitForTimeout(25);
+    }
+    await p4.waitForTimeout(100);
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    check("touch drag changes effort and moves the note",await p4.evaluate(()=>findItem("todo","t1").minutes===45) &&
+      await p4.locator('[data-drop="time:hour"] .sticky[data-id=t1]').count()===1);
+    await cdp.detach();
+    await p4.evaluate(()=>{queue.forEach(o=>o.ready=0);scheduleSync(0);});
+    check("touch edit persists through GitHub",await waitFor(()=>calm.file("todos").includes("t1,Book the dentist,Basement,open,,45")));
+
+    await tab(p4,"days");
+    await p4.click('[data-act=planner-settings]');
+    await p4.fill('[name=weekday]',"0");await p4.fill('[name=weekend]',"0");await p4.fill('[name=rest]',"0");
+    await p4.uncheck('[name=quests]');
+    calm.beforePatch=()=>calm.externalCommit(f=>{f["data/settings.csv"]+="another_agent,keep this\n";},"Setting from another agent");
+    await p4.click('form[data-form=planner-settings] button[type=submit]');
+    await p4.evaluate(()=>{queue.forEach(o=>o.ready=0);scheduleSync(0);});
+    check("planning settings persist without overwriting another agent",await waitFor(()=>calm.file("settings").includes("planner_weekday_hours,0") &&
+      calm.file("settings").includes("another_agent,keep this")));
+    await tab(p4,"year");
+    check("zero settings immediately update the year view",await p4.evaluate(()=>yearPerspective().gross===0));
+
+    await tab(p4,"slots");
+    await p4.click('[data-act=clear-filters]');
+    await p4.locator("[data-planner-date]").fill("2026-12-30");
+    await p4.locator("[data-planner-date]").dispatchEvent("change");
+    calm.externalCommit(f=>{f["data/availability.csv"]+="agent1,2026-12-30,09:00,11:00,New appointment,open,agent,agent\n";},"New busy block");
+    await p4.evaluate(()=>refresh());
+    check("a changed busy interval returns its notes to the tray",await p4.locator('[data-drop=tray] .sticky[data-id=t3]').count()===1);
+    check("rescheduling never deletes the note",await p4.evaluate(()=>findItem("todo","t3").when==="2026-12-30"));
+    await c4.close();
+  }
+  await c3.close();
   check("no errors in the page", errors.length === 0, errors.join(" | "));
 } catch (e) {
   fails++; console.log("FAIL  test crashed: " + (e && e.stack || e));
