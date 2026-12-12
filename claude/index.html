@@ -487,6 +487,35 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 /* the paper: what matters most, and what is fun */
 .jp-hi{display:inline-block;width:9px;height:9px;margin-left:6px;border-radius:50%;background:var(--red);vertical-align:middle}
 .jp-l.lo .jp-t span b{opacity:.6}
+/* the board with four fields */
+.jq4{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px 6px}
+.jq4-y{display:grid;grid-template-rows:1fr 1fr;gap:8px}
+.jq4-y span{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;font:800 11.5px/1 var(--text);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.jq4-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.jq4-x{grid-column:2;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jq4-x span{text-align:center;font:800 11.5px/1 var(--text);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.jq4-z{min-height:150px}
+.jq4-z.best{background:#fff3b0;box-shadow:0 1px 0 #e0c95a,0 8px 20px rgba(120,95,0,.16)}
+.jq4-u{min-height:84px;background:none;box-shadow:none;border:2px dashed var(--muted)}
+.jq4-u h4{color:var(--muted)}
+.jq4-u h4 em{color:var(--muted)}
+.jsn-sun{position:absolute;right:4px;top:4px;color:#22304f;display:grid}
+.jxc{border-left:10px solid var(--c,var(--yel))}
+.jxc.run{background:color-mix(in srgb,var(--c,var(--yel)) 30%,var(--bg))}
+.jxc .jqc-h em{font-size:14px;color:var(--ink)}
+.jdots i{width:18px;height:18px}
+/* does it fit, dressed up */
+.jfw{border:0;background:var(--soft);padding:16px 16px 14px;border-radius:20px}
+.jfw[data-fw="0"]{--ink:#141414;--muted:#5d5200;--soft:rgba(20,20,20,.09);background:#ffe45c;color:#141414}
+.jfw-s::before{content:"";display:inline-block;width:.62em;height:.62em;border-radius:50%;background:#16a05a;margin-right:.38em;vertical-align:.06em}
+.jfw-s.ov::before{background:var(--red)}
+.jfw-b{height:14px;background:rgba(127,127,127,.18)}
+.jfw-d{gap:8px;justify-content:start}
+.jfw-d div{font-size:12.5px}
+.jfw-d em{font-size:14px}
+.jfw-d u{max-width:none;border-radius:12px 12px 5px 5px;background:rgba(255,255,255,.7)}
+:root[data-theme="dark"] .jfw[data-fw="1"] .jfw-d u{background:rgba(255,255,255,.1)}
+.jfw-d u.es{background:none}
 /* i have time */
 .jtb{display:flex;gap:8px;align-items:stretch}
 .jtb button{flex:1 1 0;height:54px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);font:800 15px/1.05 var(--disp);color:var(--ink);padding:0 4px;cursor:pointer}
@@ -620,7 +649,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 </div></section>
 
 <section class="view" id="v-areas" hidden><div class="in flow gut">
- <div class="hd"><h2>Three areas</h2><p>Quests, ideas, experiments. One at a time.</p></div>
+ <div class="hd"><h2>Three areas</h2><p>Quests, ideas, experiments. Sort them by what they give you.</p></div>
  <div class="jbox" id="arBody"></div>
 </div></section>
 
@@ -650,7 +679,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
   <div class="rowi only-claude"><span>Go back<br><em>A copy from the first open of each day is kept for two weeks.</em></span><div><button type="button" class="btn" id="rbShow">Show the days</button></div></div>
   <div class="rowi" id="rbRow" hidden><div class="chips" id="rbList"></div></div>
   <div class="rowi"><span>Treat for a full house</span><div><input class="fld" type="text" id="treat" maxlength="60" aria-label="Treat for a full house"></div></div>
-  <div class="rowi"><span>How this works<br><em>Version 2.3</em></span><div><button type="button" class="btn pri" id="openGuide">Open the guide</button><button type="button" class="btn" id="copyAll">Copy all data</button></div></div>
+  <div class="rowi"><span>How this works<br><em>Version 2.4</em></span><div><button type="button" class="btn pri" id="openGuide">Open the guide</button><button type="button" class="btn" id="copyAll">Copy all data</button></div></div>
  </div>
  <textarea id="plain" rows="8" hidden readonly aria-label="Text to copy" style="width:100%;margin-top:12px"></textarea>
  <h3 style="margin-top:22px">Your four tables</h3>
@@ -953,8 +982,8 @@ const GF={
  rooms:["id","name"],
  quests:["id","title","room","times_per_week","status","minutes","from","added","minutes_from","when","slot_start"],
  todos:["id","title","room","status","done_on","minutes","wish","from","added","minutes_from","when","slot_start","next_step","notes","energy","next_minutes","avoiding","friction","slot_maybe","priority"],
- challenges:["id","title","in_the_way","small_step","step_minutes","step_from","status","added","remind"],
- ideas:["id","idea","room","added","status"],
+ challenges:["id","title","in_the_way","small_step","step_minutes","step_from","status","added","remind","impact","effort"],
+ ideas:["id","idea","room","added","status","fun","impact"],
  log:["date","time","item_id","item","action"],
  checkins:["date","energy","minutes","offered","offered_ids"],
  surprises:["surprise"],
@@ -992,7 +1021,7 @@ const GFS=JSON.stringify(GF);
 /* rows in these lists never go away. A row that is missing here is a row this device never saw */
 const GSTAY=["quests","todos","challenges","availability","categories","experiments"];
 /* columns a file only gets once a row uses them */
-const GOPT={quests:["minutes_from","when","slot_start"],todos:["minutes_from","when","slot_start","next_step","notes","energy","next_minutes","avoiding","friction","slot_maybe","priority"],checkins:["offered_ids"],ideas:["status"],availability:["maybe_minutes"],challenges:["remind"]};
+const GOPT={quests:["minutes_from","when","slot_start"],todos:["minutes_from","when","slot_start","next_step","notes","energy","next_minutes","avoiding","friction","slot_maybe","priority"],checkins:["offered_ids"],ideas:["status","fun","impact"],availability:["maybe_minutes"],challenges:["remind","impact","effort"]};
 const GN=Object.keys(GF);
 const GKEY={log:r=>r.date+"|"+r.time+"|"+r.item_id+"|"+r.action,checkins:r=>r.date,surprises:r=>r.surprise,settings:r=>r.key,people:r=>String(r.name||"").toLowerCase(),weekly:r=>r.week+"|"+r.item_id+"|"+r.choice,sorted:r=>r.item_id+"|"+r.category};
 const GLABEL={quests:"quest",todos:"to-do",challenges:"challenge",ideas:"idea",rooms:"room",surprises:"surprise",people:"person"};
@@ -1047,10 +1076,10 @@ function ghTables(B){
   if(it.k==="q")T.quests.push({id:it.id,title:S(it.t),room:gRoomName(it.r,it.rx),times_per_week:S(Math.max(1,Math.min(7,it.w||1))),status:ST2C[it.st]||"open",minutes:it.min>0?S(it.min):it.min0?"0":"",from:it.by||"jiv",added:it.made||"",minutes_from:(it.min>0||it.min0)?(it.minBy||""):"",when:it.pl||"",slot_start:it.at||""});
   else T.todos.push({id:it.id,title:S(it.t),room:gRoomName(it.r,it.rx),status:ST2C[it.st]||"open",done_on:it.st==="done"?(it.doneAt||""):"",minutes:it.min>0?S(it.min):it.min0?"0":"",wish:it.wish?"yes":"",from:it.by||"jiv",added:it.made||"",minutes_from:(it.min>0||it.min0)?(it.minBy||""):"",when:it.pl||"",slot_start:it.at||"",next_step:it.nx||"",notes:it.nt||"",energy:it.en||"",next_minutes:it.nxm>0?S(it.nxm):"",avoiding:it.av||"",friction:it.fr||"",slot_maybe:it.mb?"yes":"",priority:it.pr||""});
  });
- T.challenges=(core.challenges||[]).map(c=>({id:c.id,title:S(c.t),in_the_way:c.x||"",small_step:c.step||"",step_minutes:c.min>0?S(c.min):"",step_from:c.step?(c.stepBy||"jiv"):"",status:ST2C[c.st]||"open",added:c.made||"",remind:c.rm||""}));
+ T.challenges=(core.challenges||[]).map(c=>({id:c.id,title:S(c.t),in_the_way:c.x||"",small_step:c.step||"",step_minutes:c.min>0?S(c.min):"",step_from:c.step?(c.stepBy||"jiv"):"",status:ST2C[c.st]||"open",added:c.made||"",remind:c.rm||"",impact:c.im||"",effort:c.ef||""}));
  {
   /* an idea that was let go keeps its row: status says dropped, or done when it became a quest or a to-do */
-  const row=x=>({id:x.id,idea:S(x.x),room:gRoomName(x.r,x.rx),added:x.made||dstr(new Date(x.t||Date.now())),status:x.sr||""});
+  const row=x=>({id:x.id,idea:S(x.x),room:gRoomName(x.r,x.rx),added:x.made||dstr(new Date(x.t||Date.now())),status:x.sr||"",fun:x.fn||"",impact:x.im||""});
   const cur=new Map(),seen=new Set();
   (core.ideas||[]).forEach(x=>{if(!x.id)x.id="idea-"+gNewId();cur.set(x.id,x);});
   (B.ideas||[]).forEach(r=>{
@@ -1195,11 +1224,12 @@ function ghApply(M){
   const st=C2ST[String(r.status||"").toLowerCase()]||"active";if(st==="active")delete c.st;else c.st=st;
   if(r.added)c.made=r.added;else delete c.made;
   if(String(r.remind||"").trim())c.rm=String(r.remind).trim();else delete c.rm;
+  txt(c,"im",String(r.impact||"").trim());txt(c,"ef",String(r.effort||"").trim());
   return c;
  });
  const hi=new Map((core.ideas||[]).filter(x=>x.id).map(x=>[x.id,x]));
  core.ideas=(M.ideas||[]).filter(r=>!gClosed(r.status)).map((r,k)=>{
-  const x=hi.get(r.id)||{id:r.id,k:""};x.x=r.idea;room(x,r.room);if(r.status)x.sr=r.status;else delete x.sr;
+  const x=hi.get(r.id)||{id:r.id,k:""};x.x=r.idea;room(x,r.room);if(r.status)x.sr=r.status;else delete x.sr;txt(x,"fn",String(r.fun||"").trim());txt(x,"im",String(r.impact||"").trim());
   const d=/^\d{4}-\d\d-\d\d$/.test(r.added)?r.added:today();x.made=d;
   if(!x.t||dstr(new Date(x.t))!==d)x.t=new Date(d+"T12:00:00").getTime()+k;
   return x;
@@ -2199,7 +2229,7 @@ function show(t){
  VIEWS.forEach(k=>{$("#v-"+k).hidden=k!==t;});
  if(t!=="plan"){pdSel="";pdBz="";pdSay="";}
  if(t!=="paper"){ppMove="";ppSay="";}
- if(t!=="areas"){arSay="";arEdit="";}
+ if(t!=="areas"){arSay="";arEdit="";arSel="";}
  if(t!=="park")pkSay="";if(t!=="fit"){ftSay="";ftAll=false;ftOpen="";}if(t!=="why"){whSay="";whEdit=false;}
  if(t==="sort"&&core){smForm="";smSay="";smLoad();}
  if(t==="data"&&GH.on)ghHistory(false);
@@ -2841,12 +2871,13 @@ function drawFit(){
  const box=$("#ftBody");if(!box)return;
  if(!core){box.innerHTML="";return;}
  const wk=(k,name)=>{
-  const F=fitWeek(k),tot=Math.max(1,F.have,F.planned+F.rest),mx=Math.max(60,...F.days.map(d=>Math.max(d.free,d.pl)));
+  const F=fitWeek(k),tot=Math.max(1,F.have,F.planned+F.rest),DD=F.days.filter(d=>!d.off),mx=Math.max(60,...DD.map(d=>Math.max(d.free,d.pl)));
+  if(k===0)name=DD.every(d=>{const w=dOf(d.ds).getDay();return w===0||w===6;})?"This weekend":"Rest of this week";
   const say=F.have<=0&&F.planned<=0?"No free time left.":F.open>=0?"It fits. "+(F.open>=5?fmtMin(F.open)+" to spare.":"Just."):fmtMin(-F.open)+" too much.";
   return '<section class="jfw" data-fw="'+k+'"><h3>'+name+'</h3><p class="jfw-s'+(F.open<0?" ov":"")+'">'+say+'</p>'
    +'<div class="jfw-b" role="img" aria-label="'+fmtMin(F.planned)+' planned, '+fmtMin(F.rest)+' kept for rest, of '+fmtMin(F.have)+' free"><i class="p'+(F.open<0?" ov":"")+'" style="width:'+(F.planned/tot*100).toFixed(1)+'%"></i><i class="r" style="width:'+(F.rest/tot*100).toFixed(1)+'%"></i></div>'
    +'<p class="jfw-k"><span><b>'+fmtMin(F.have)+'</b> free</span><span><b>'+fmtMin(F.planned)+'</b> planned</span><span><b>'+fmtMin(F.rest)+'</b> kept for rest</span></p>'
-   +'<div class="jfw-d">'+F.days.map(d=>'<div'+(d.off?' class="off"':"")+'><u'+(d.est?' class="es"':"")+' style="height:'+Math.round(6+Math.max(d.free,d.pl)/mx*64)+'px"><s'+(d.pl>d.free?' class="ov"':"")+' style="height:'+(Math.max(d.free,d.pl)?Math.min(100,d.pl/Math.max(d.free,d.pl)*100):0).toFixed(0)+'%"></s></u><span>'+DOW3[dOf(d.ds).getDay()]+'</span><em>'+(d.off?"":fmtMin(d.free)+(d.est?"?":""))+'</em></div>').join("")+'</div>'
+   +'<div class="jfw-d" style="grid-template-columns:repeat('+DD.length+',minmax(0,'+(DD.length<4?"110px":"1fr")+'))">'+DD.map(d=>'<div><u'+(d.est?' class="es"':"")+' style="height:'+Math.round(10+Math.max(d.free,d.pl)/mx*84)+'px"><s'+(d.pl>d.free?' class="ov"':"")+' style="height:'+(Math.max(d.free,d.pl)?Math.min(100,d.pl/Math.max(d.free,d.pl)*100):0).toFixed(0)+'%"></s></u><span>'+DOW3[dOf(d.ds).getDay()]+'</span><em>'+(d.off?"":fmtMin(d.free)+(d.est?"?":""))+'</em></div>').join("")+'</div>'
    +(F.n?'<p class="small">'+F.n+(F.n===1?" note has":" notes have")+' no day yet: '+fmtMin(F.loose)+'.</p>':"")+'</section>';
  };
  const nod=openTodos().filter(it=>!isSome(it)&&!effDay(it)&&!/^\d{4}-W\d\d$/.test(String(it.pl||"").trim())),nodM=nod.reduce((a,it)=>a+m2(it),0),pk=parked().length;
@@ -2870,59 +2901,89 @@ $("#ftBody").addEventListener("click",e=>{
  if((m=q("[data-fh]"))){const k=m.dataset.fh,v=Math.max(0,Math.min(12,hrsOf(k,k==="we"?4:2)+ +m.dataset.d*.5));core.hrs=core.hrs||{};core.hrs[k]=String(v);ftSay=(k==="we"?"A weekend day: ":"A work day: ")+(v===Math.floor(v)?v+" h":Math.floor(v)+" h 30")+".";touchCore();persist();renderAll();}
 });
 
-/* 2.3: three areas of their own. Quests are the long things, ideas are loose, an experiment is a try with an end */
-let arSeg="quest",arSay="",arDays=7,arEdit="";
+/* 2.4: quests and ideas sit on a board with four fields, like notes on the plan. Experiments are cards with dots */
+let arSeg="quest",arSay="",arDays=7,arEdit="",arSel="";
 const xOff=x=>/^dropped$/i.test(String(x.status||"").trim()),xDone=x=>/^done$/i.test(String(x.status||"").trim());
 const xDay=x=>/^\d{4}-\d\d-\d\d$/.test(x.started||"")?Math.round((dOf(today())-dOf(x.started))/864e5)+1:0;
 const xLen=x=>Math.max(1,Math.min(90,parseInt(x.days,10)||7));
+const ARC=["#ffe2dd","#e3f3fc","#eef7db","#ffeacc","#ece8fc","#ffe99c","#e2f6ec","#e8eef6"];
+/* the two boards: what runs left to right, and the name of each field. Impact always runs bottom to top */
+const ARB={
+ idea:{k:"fn",xs:["low","high"],xl:["Less fun","More fun"],f:{"low|high":"Worth it","high|high":"Do these first","low|low":"Maybe never","high|low":"Just for fun"},best:"high|high"},
+ quest:{k:"ef",xs:["easy","hard"],xl:["Easy","Hard"],f:{"easy|high":"Quick wins","hard|high":"Big and worth it","easy|low":"Light ones","hard|low":"Think twice"},best:"easy|high"}
+};
+const arList=()=>arSeg==="idea"?(core.ideas||[]).map((x,k)=>({key:"i"+k,o:x,t:x.x,col:x.r&&roomOf(x.r)?rcol(x.r):"#fff1b8"})):(core.challenges||[]).filter(c=>c.st!=="dropped"&&c.st!=="done").map((c,k)=>({key:c.id,o:c,t:c.t,col:ARC[k%ARC.length]}));
+const arField=(o)=>{const B=ARB[arSeg],x=String(o[B.k]||"").toLowerCase(),y=String(o.im||"").toLowerCase();return B.xs.indexOf(x)>-1&&(y==="high"||y==="low")?x+"|"+y:"";};
+function arPlace(key,zone){
+ const it=arList().find(a=>a.key===key);if(!it)return;const B=ARB[arSeg],o=it.o;
+ if(zone==="none"){if(o[B.k]||o.im){delete o[B.k];delete o.im;arSay=it.t+" is not sorted now.";touchCore();persist();}return;}
+ const p=String(zone).split("|");if(B.xs.indexOf(p[0])<0||!/^(high|low)$/.test(p[1]))return;
+ if(o[B.k]!==p[0]||o.im!==p[1]){o[B.k]=p[0];o.im=p[1];arSay=it.t+": "+B.f[zone]+".";touchCore();persist();}
+}
 function drawAreas(){
- const box=$("#arBody");if(!box)return;
+ const box=$("#arBody");if(!box||dragOn)return;
  if(!core){box.innerHTML="";return;}
  const Q=(core.challenges||[]).filter(c=>c.st!=="dropped"&&c.st!=="done"),I=core.ideas||[],X=(core.exps||[]).filter(x=>!xOff(x)),XO=X.filter(x=>!xDone(x)),XD=X.filter(xDone);
  const keep=$("#arT"),typed=keep?keep.value:"";
  let h='<div class="jtb" role="group" aria-label="Area">'+[["quest","Quests",Q.length],["idea","Ideas",I.length],["exp","Experiments",XO.length]].map(s=>'<button type="button" data-ar="'+s[0]+'" aria-pressed="'+(arSeg===s[0])+'">'+s[1]+' <span class="jn">'+s[2]+'</span></button>').join("")+'</div>';
  const add=(ph,lab)=>'<form class="jadd" id="arF"><input type="text" id="arT" maxlength="160" placeholder="'+ph+'" aria-label="'+lab+'" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn pri">Add</button></form>';
- if(arSeg==="quest"){
-  h+=add("A new quest. Say or type it.","A new quest")+'<div class="jar">'+(Q.length?Q.map(c=>'<article class="jqc"><div class="jqc-h"><h3>'+esc(c.t)+'</h3><button type="button" class="jp-rm" data-rm="'+esc(c.id)+'" aria-pressed="'+(c.rm==="daily")+'" aria-label="'+(c.rm==="daily"?"Stop showing "+esc(c.t)+" every day":"Show "+esc(c.t)+" every day, as a reminder")+'">'+ji("sun",19)+'</button></div>'
-   +(c.x?'<p class="jqc-x">In the way: '+esc(c.x)+'</p>':"")
-   +(arEdit===c.id?'<form class="jadd" data-qf="'+esc(c.id)+'"><input type="text" id="arS" maxlength="200" value="'+esc(c.stepBy==="jiv"?c.step||"":"")+'" placeholder="The next small step, in your words" aria-label="The next small step" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn pri">Keep</button></form>'
-     :'<p class="jqc-s">'+(c.step?'<span>Next'+(c.stepBy&&c.stepBy!=="jiv"?", a suggestion":"")+': '+esc(c.step)+'</span>':'<span class="e">No next step yet.</span>')+'<button type="button" class="jrb" data-qe="'+esc(c.id)+'" aria-label="Write the next small step">'+ji("pen",17)+'</button></p>')
-   +'<div class="jrow"><button type="button" class="btn" data-qd="'+esc(c.id)+'">Finished &#10003;</button>'+(c.rm==="daily"?'<span class="small">Shows on your paper every day.</span>':"")+'</div></article>').join(""):'<p class="small">No quest yet. A quest is a long thing you care about, like a language.</p>')+'</div>';
- }else if(arSeg==="idea"){
-  h+=add("A new idea. Say or type it.","A new idea")+'<div class="jar">'+(I.length?I.map((x,k)=>({x:x,k:k})).reverse().map(o=>'<article class="jqc"><div class="jqc-h"><h3>'+esc(o.x.x)+'</h3></div><div class="jrow"><button type="button" class="btn pri" data-try="'+o.k+'">Try it</button><button type="button" class="btn" data-place="'+o.k+'">Make it a to-do</button><button type="button" class="btn" data-dropidea="'+o.k+'">Let go</button></div></article>').join(""):'<p class="small">No loose ideas. Drop one in whenever it comes.</p>')+'</div>';
+ if(arSeg!=="exp"){
+  const B=ARB[arSeg],L=arList();if(arSel&&!L.some(a=>a.key===arSel))arSel="";
+  const note=(a,k)=>'<button type="button" class="jsn jdg w4'+(arSel===a.key?" sel":"")+'" data-ai="'+esc(a.key)+'" style="background:'+a.col+';transform:rotate('+(arSel===a.key?0:[-1.2,.9,-.6,1.2,-.9,.6][k%6])+'deg)" aria-pressed="'+(arSel===a.key)+'" aria-label="'+esc(a.t)+'">'+(arSeg==="quest"&&a.o.rm==="daily"?'<em class="jsn-sun">'+ji("sun",13)+'</em>':"")+'<span>'+esc(a.t)+'</span></button>';
+  const zone=(z)=>{const its=L.filter(a=>arField(a.o)===z);return '<div class="jwl jq4-z'+(z===B.best?" best":"")+'" data-drop="'+z+'" aria-label="'+B.f[z]+'"><h4>'+B.f[z]+(z===B.best?'<em>start here</em>':"")+'</h4>'+its.map(note).join("")+'</div>';};
+  const un=L.filter(a=>!arField(a.o)),sel=L.find(a=>a.key===arSel);
+  h+=add(arSeg==="idea"?"A new idea. Say or type it.":"A new quest. Say or type it.",arSeg==="idea"?"A new idea":"A new quest")
+   +(un.length||!L.length?'<div class="jwl jq4-u" data-drop="none" aria-label="Not sorted yet"><h4>Not sorted yet'+(un.length?'<em>drag one onto the board</em>':"")+'</h4>'+(un.length?un.map(note).join(""):'<p>'+(arSeg==="idea"?"No loose ideas. Drop one in whenever it comes.":"No quest yet. A quest is a long thing you care about, like a language.")+'</p>')+'</div>':"")
+   +'<div class="jq4"><div class="jq4-y"><span>High impact</span><span>Low impact</span></div><div class="jq4-g">'+zone(B.xs[0]+"|high")+zone(B.xs[1]+"|high")+zone(B.xs[0]+"|low")+zone(B.xs[1]+"|low")+'</div><div class="jq4-x"><span>'+B.xl[0]+'</span><span>'+B.xl[1]+'</span></div></div>';
+  if(sel&&arSeg==="quest"){const c=sel.o;
+   h+='<article class="jqc" style="border-color:var(--ink)"><div class="jqc-h"><h3>'+esc(c.t)+'</h3><button type="button" class="jp-rm" data-rm="'+esc(c.id)+'" aria-pressed="'+(c.rm==="daily")+'" aria-label="'+(c.rm==="daily"?"Stop showing "+esc(c.t)+" every day":"Show "+esc(c.t)+" every day, as a reminder")+'">'+ji("sun",19)+'</button></div>'
+    +(c.x?'<p class="jqc-x">In the way: '+esc(c.x)+'</p>':"")
+    +(arEdit===c.id?'<form class="jadd" data-qf="'+esc(c.id)+'"><input type="text" id="arS" maxlength="200" value="'+esc(c.stepBy==="jiv"?c.step||"":"")+'" placeholder="The next small step, in your words" aria-label="The next small step" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn pri">Keep</button></form>'
+      :'<p class="jqc-s">'+(c.step?'<span>Next'+(c.stepBy&&c.stepBy!=="jiv"?", a suggestion":"")+': '+esc(c.step)+'</span>':'<span class="e">No next step yet.</span>')+'<button type="button" class="jrb" data-qe="'+esc(c.id)+'" aria-label="Write the next small step">'+ji("pen",17)+'</button></p>')
+    +'<div class="jrow"><button type="button" class="btn" data-qd="'+esc(c.id)+'">Finished &#10003;</button><button type="button" class="btn" data-ax="1">Close</button>'+(c.rm==="daily"?'<span class="small">Shows on your paper every day.</span>':"")+'</div></article>';
+  }else if(sel){const k=+sel.key.slice(1);
+   h+='<article class="jqc" style="border-color:var(--ink)"><div class="jqc-h"><h3>'+esc(sel.t)+'</h3></div><div class="jrow"><button type="button" class="btn pri" data-try="'+k+'">Try it</button><button type="button" class="btn" data-place="'+k+'">Make it a to-do</button><button type="button" class="btn" data-dropidea="'+k+'">Let go</button><button type="button" class="btn" data-ax="1">Close</button></div></article>';
+  }
  }else{
   h+='<form class="jadd" id="arF"><input type="text" id="arT" maxlength="160" placeholder="What do you want to try?" aria-label="A new experiment" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn pri">Add</button></form>'
    +'<div class="jrow"><span class="small">For</span>'+[3,7,14,30].map(d=>'<button type="button" class="chip" data-xd="'+d+'" aria-pressed="'+(arDays===d)+'">'+d+' days</button>').join("")+'</div>'
-   +'<div class="jar">'+(XO.length?XO.map(x=>{
+   +'<div class="jar">'+(XO.length?XO.map((x,k)=>{
      const n=xLen(x),d=xDay(x),over=d>n;
-     return '<article class="jqc'+(d?" run":"")+'"><div class="jqc-h"><h3>'+esc(x.title)+'</h3><em>'+(d?(over?"time is up":"day "+d+" of "+n):n+" days")+'</em></div>'
+     return '<article class="jqc jxc'+(d?" run":"")+'" style="--c:'+ARC[k%ARC.length]+'"><div class="jqc-h"><h3>'+esc(x.title)+'</h3><em>'+(d?(over?"time is up":"day "+d+" of "+n):n+" days")+'</em></div>'
       +(d?'<div class="jdots" role="img" aria-label="'+(over?n:d)+' of '+n+' days">'+Array.from({length:n},(_,i)=>'<i'+(i<Math.min(d,n)?' class="on"':"")+'></i>').join("")+'</div>':"")
       +(d?'<form class="jadd" data-xf="'+esc(x.id)+'"><input type="text" maxlength="300" placeholder="'+(over?"What did you learn?":"Done early? Say what you learned.")+'" aria-label="What did you learn" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn'+(over?" pri":"")+'">Finish</button></form>'
-        :'<div class="jrow"><button type="button" class="btn pri" data-xs="'+esc(x.id)+'">Start today</button><button type="button" class="btn" data-xx="'+esc(x.id)+'">Let go</button></div>')+'</article>';
+        :'<div class="jrow"><button type="button" class="btn pri" data-xs="'+esc(x.id)+'">Start today</button>'+[3,7,14,30].map(v=>'<button type="button" class="chip" data-xn="'+esc(x.id)+'" data-d="'+v+'" aria-pressed="'+(n===v)+'">'+v+'</button>').join("")+'<span class="small">days</span><button type="button" class="lnk" data-xx="'+esc(x.id)+'">Let go</button></div>')+'</article>';
     }).join(""):'<p class="small">Nothing on trial. An experiment is a small try with an end: a week of something, then you decide.</p>')
    +(XD.length?'<h4 class="jar-h">What I learned</h4>'+XD.slice().reverse().map(x=>'<article class="jqc done"><div class="jqc-h"><h3>'+esc(x.title)+'</h3><em>'+xLen(x)+' days</em></div>'+(x.learned?'<p class="jqc-x">'+esc(x.learned)+'</p>':"")+'</article>').join(""):"")+'</div>';
  }
- h+='<div class="jrow"><p class="jsay" role="status" style="flex:1 1 200px">'+esc(arSay)+'</p><button type="button" class="lnk" data-door="ideas">All lists</button></div>';
+ h+='<div class="jrow"><p class="jsay" role="status" style="flex:1 1 200px">'+esc(arSay||(arSeg==="exp"?"":"Drag a note into a field. Or tap one."))+'</p><button type="button" class="lnk" data-door="ideas">All lists</button></div>';
  box.innerHTML=h;
  const i=$("#arT");if(i&&typed)i.value=typed;
 }
+dragify($("#arBody"),".jdg",(node,zone)=>{arPlace(node.dataset.ai,zone.dataset.drop);arSel="";renderAll();});
 $("#arBody").addEventListener("click",e=>{
- if(!core)return;const t=e.target,q=s=>t.closest(s);let m;
+ if(!core||dragged())return;const t=e.target,q=s=>t.closest(s);let m;
  if((m=q("[data-door]"))){arSay="";show(m.dataset.door);return;}
- if((m=q("[data-ar]"))){arSeg=m.dataset.ar;arSay="";arEdit="";drawAreas();return;}
+ if((m=q("[data-ar]"))){arSeg=m.dataset.ar;arSay="";arEdit="";arSel="";drawAreas();return;}
+ if(q("[data-ax]")){arSel="";arEdit="";drawAreas();return;}
  if((m=q("[data-xd]"))){arDays=+m.dataset.xd;drawAreas();return;}
+ if((m=q("[data-xn]"))){const x=(core.exps||[]).find(y=>y.id===m.dataset.xn);if(x){x.days=m.dataset.d;arSay=x.title+": "+m.dataset.d+" days.";touchCore();persist();renderAll();}return;}
  if((m=q("[data-rm]"))){const c=(core.challenges||[]).find(x=>x.id===m.dataset.rm);if(c){if(c.rm==="daily"){delete c.rm;arSay=c.t+" is off the every-day line.";}else{c.rm="daily";arSay=c.t+" now shows every day, as a reminder.";}touchCore();persist();renderAll();}return;}
  if((m=q("[data-qe]"))){arEdit=arEdit===m.dataset.qe?"":m.dataset.qe;drawAreas();const i=$("#arS");if(i)i.focus();return;}
- if((m=q("[data-qd]"))){const c=(core.challenges||[]).find(x=>x.id===m.dataset.qd);if(c){c.st="done";c.dt=Date.now();arSay=c.t+" is finished. Well done.";touchCore();persist();renderAll();}return;}
- if((m=q("[data-try]"))){const k=+m.dataset.try,x=core.ideas[k];if(x){core.exps=(core.exps||[]).concat([{id:"x"+newId(),title:String(x.x).slice(0,160),days:String(arDays),started:"",status:"open",learned:"",from:"jiv",added:today()}]);if(x.id)(core.gone||(core.gone={}))[x.id]="done";core.ideas.splice(k,1);arSeg="exp";arSay="Now an experiment. Start it when you like.";touchCore();persist();renderAll();}return;}
+ if((m=q("[data-qd]"))){const c=(core.challenges||[]).find(x=>x.id===m.dataset.qd);if(c){c.st="done";c.dt=Date.now();arSel="";arSay=c.t+" is finished. Well done.";touchCore();persist();renderAll();}return;}
+ if((m=q("[data-try]"))){const k=+m.dataset.try,x=core.ideas[k];if(x){core.exps=(core.exps||[]).concat([{id:"x"+newId(),title:String(x.x).slice(0,160),days:String(arDays),started:"",status:"open",learned:"",from:"jiv",added:today()}]);if(x.id)(core.gone||(core.gone={}))[x.id]="done";core.ideas.splice(k,1);arSeg="exp";arSel="";arSay="Now an experiment. Start it when you like.";touchCore();persist();renderAll();}return;}
+ if(q("[data-place]")||q("[data-dropidea]")){arSel="";return;}
  if((m=q("[data-xs]"))){const x=(core.exps||[]).find(y=>y.id===m.dataset.xs);if(x){x.started=today();arSay=x.title+": day 1 of "+xLen(x)+".";touchCore();persist();renderAll();}return;}
- if((m=q("[data-xx]"))){const x=(core.exps||[]).find(y=>y.id===m.dataset.xx);if(x){x.status="dropped";arSay=x.title+" is let go.";touchCore();persist();renderAll();}}
+ if((m=q("[data-xx]"))){const x=(core.exps||[]).find(y=>y.id===m.dataset.xx);if(x){x.status="dropped";arSay=x.title+" is let go.";touchCore();persist();renderAll();}return;}
+ if((m=q("[data-ai]"))){arSel=arSel===m.dataset.ai?"":m.dataset.ai;arEdit="";arSay="";drawAreas();return;}
+ if((m=q("[data-drop]"))&&arSel){arPlace(arSel,m.dataset.drop);arSel="";renderAll();}
 });
+
 $("#arBody").addEventListener("submit",e=>{
  e.preventDefault();if(!core)return;const f=e.target;
  if(f.dataset.qf){const c=(core.challenges||[]).find(x=>x.id===f.dataset.qf),v=String($("#arS").value||"").trim().slice(0,200);if(c&&v&&!(c.step===v&&c.stepBy==="jiv")){c.step=v;c.stepBy="jiv";arSay="Next step kept.";touchCore();persist();}arEdit="";renderAll();return;}
  if(f.dataset.xf){const x=(core.exps||[]).find(y=>y.id===f.dataset.xf),v=String(f.querySelector("input").value||"").trim().slice(0,300);if(x){x.status="done";x.learned=v;arSay=x.title+" is done."+(v?" Kept what you learned.":"");touchCore();persist();}renderAll();return;}
- const i=$("#arT"),v=String(i?i.value:"").trim().slice(0,160);if(!v)return;i.value="";
+ const i=$("#arT"),v=String(i?i.value:"").trim().slice(0,160);if(!v)return;i.value="";arSel="";
  if(arSeg==="quest"){if((core.challenges||[]).some(c=>c.st!=="dropped"&&norm(c.t)===norm(v))){arSay="Already a quest: "+v;drawAreas();return;}core.challenges=(core.challenges||[]).concat([{id:"c"+newId(),t:v,x:"",by:"jiv",made:today()}]);arSay="New quest: "+v+".";}
  else if(arSeg==="idea"){core.ideas=(core.ideas||[]).concat([{t:Date.now(),x:v,r:"",k:""}]);arSay="Idea kept.";}
  else{core.exps=(core.exps||[]).concat([{id:"x"+newId(),title:v,days:String(arDays),started:"",status:"open",learned:"",from:"jiv",added:today()}]);arSay="New experiment: "+arDays+" days. Start it when you like.";}
