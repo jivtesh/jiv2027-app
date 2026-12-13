@@ -516,6 +516,17 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .jfw-d u{max-width:none;border-radius:12px 12px 5px 5px;background:rgba(255,255,255,.7)}
 :root[data-theme="dark"] .jfw[data-fw="1"] .jfw-d u{background:rgba(255,255,255,.1)}
 .jfw-d u.es{background:none}
+/* the paper: later, and things with an AI */
+.jp-lt{flex:none;width:30px;height:32px;border:0;background:none;color:#6a7590;padding:0;cursor:pointer;display:grid;place-items:center;opacity:.5}
+.jp-lt[aria-pressed="true"]{opacity:1;color:#22304f}
+.jp-ai{margin:-2px 0 4px 30px;font:500 13.5px/1.3 var(--text);color:#6a7590;overflow-wrap:anywhere}
+.jp-ai a{color:#22304f;font-weight:700}
+.jp-later{margin-top:10px;padding-top:6px;border-top:1.5px dashed rgba(34,48,79,.35)}
+.jp-lh{display:flex;align-items:baseline;gap:8px;width:100%;border:0;background:none;padding:6px 0;font:800 13px/1 var(--text);letter-spacing:.04em;text-transform:uppercase;color:#6a7590;cursor:pointer;text-align:left}
+.jp-lh em{font-style:normal;color:#22304f}
+.jp-lh span{margin-left:auto;font:600 12.5px/1 var(--text);text-transform:none;letter-spacing:0;text-decoration:underline}
+.jft3{grid-template-columns:repeat(4,minmax(0,1fr))}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
 /* i have time */
 .jtb{display:flex;gap:8px;align-items:stretch}
 .jtb button{flex:1 1 0;height:54px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);font:800 15px/1.05 var(--disp);color:var(--ink);padding:0 4px;cursor:pointer}
@@ -562,6 +573,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
  .jsn.w1{width:80px}.jsn.w2{width:90px}.jsn.w3{width:104px}.jsn.w4{width:124px}.jsn.w5{width:146px;font-size:15px}
  .jsh{grid-template-columns:1fr}
  .jwl{padding:10px;gap:8px;min-height:74px}
+ .jft3{grid-template-columns:repeat(2,minmax(0,1fr))}
  .jft3 button{font-size:13px;padding:6px 4px}
  .jwy li{font-size:19px}
  .jfw-s{font-size:22px}
@@ -653,6 +665,11 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
  <div class="jbox" id="arBody"></div>
 </div></section>
 
+<section class="view" id="v-outs" hidden><div class="in flow gut">
+ <div class="hd"><h2>From my AIs</h2><p>What they found for you. One place, whoever did the work.</p></div>
+ <div class="jbox" id="ouBody"></div>
+</div></section>
+
 <section class="view" id="v-why" hidden><div class="in flow gut">
  <div class="hd"><h2>Why I do this</h2><p>Your goal with all this, in your own words.</p></div>
  <div class="jbox" id="whBody"></div>
@@ -679,7 +696,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
   <div class="rowi only-claude"><span>Go back<br><em>A copy from the first open of each day is kept for two weeks.</em></span><div><button type="button" class="btn" id="rbShow">Show the days</button></div></div>
   <div class="rowi" id="rbRow" hidden><div class="chips" id="rbList"></div></div>
   <div class="rowi"><span>Treat for a full house</span><div><input class="fld" type="text" id="treat" maxlength="60" aria-label="Treat for a full house"></div></div>
-  <div class="rowi"><span>How this works<br><em>Version 2.4</em></span><div><button type="button" class="btn pri" id="openGuide">Open the guide</button><button type="button" class="btn" id="copyAll">Copy all data</button></div></div>
+  <div class="rowi"><span>How this works<br><em>Version 2.5</em></span><div><button type="button" class="btn pri" id="openGuide">Open the guide</button><button type="button" class="btn" id="copyAll">Copy all data</button></div></div>
  </div>
  <textarea id="plain" rows="8" hidden readonly aria-label="Text to copy" style="width:100%;margin-top:12px"></textarea>
  <h3 style="margin-top:22px">Your four tables</h3>
@@ -981,7 +998,7 @@ const GK=LS+"-gh",GB=LS+"-ghbase";
 const GF={
  rooms:["id","name"],
  quests:["id","title","room","times_per_week","status","minutes","from","added","minutes_from","when","slot_start"],
- todos:["id","title","room","status","done_on","minutes","wish","from","added","minutes_from","when","slot_start","next_step","notes","energy","next_minutes","avoiding","friction","slot_maybe","priority"],
+ todos:["id","title","room","status","done_on","minutes","wish","from","added","minutes_from","when","slot_start","next_step","notes","energy","next_minutes","avoiding","friction","slot_maybe","priority","ai","ai_brief"],
  challenges:["id","title","in_the_way","small_step","step_minutes","step_from","status","added","remind","impact","effort"],
  ideas:["id","idea","room","added","status","fun","impact"],
  log:["date","time","item_id","item","action"],
@@ -993,7 +1010,8 @@ const GF={
  availability:["id","date","start","end","title","status","from","time_from","maybe_minutes"],
  categories:["id","name","choices","status","added"],
  sorted:["item_id","item","category","choice","from"],
- experiments:["id","title","days","started","status","learned","from","added"]
+ experiments:["id","title","days","started","status","learned","from","added"],
+ outputs:["id","date","title","from","link","item_id","summary"]
 };
 /* what each list held in version 2.0. A device that last saved with 2.0 holds no more than this */
 const GF20={
@@ -1019,9 +1037,9 @@ const GF21=Object.assign({},GF20,{
 });
 const GFS=JSON.stringify(GF);
 /* rows in these lists never go away. A row that is missing here is a row this device never saw */
-const GSTAY=["quests","todos","challenges","availability","categories","experiments"];
+const GSTAY=["quests","todos","challenges","availability","categories","experiments","outputs"];
 /* columns a file only gets once a row uses them */
-const GOPT={quests:["minutes_from","when","slot_start"],todos:["minutes_from","when","slot_start","next_step","notes","energy","next_minutes","avoiding","friction","slot_maybe","priority"],checkins:["offered_ids"],ideas:["status","fun","impact"],availability:["maybe_minutes"],challenges:["remind","impact","effort"]};
+const GOPT={quests:["minutes_from","when","slot_start"],todos:["minutes_from","when","slot_start","next_step","notes","energy","next_minutes","avoiding","friction","slot_maybe","priority","ai","ai_brief"],checkins:["offered_ids"],ideas:["status","fun","impact"],availability:["maybe_minutes"],challenges:["remind","impact","effort"]};
 const GN=Object.keys(GF);
 const GKEY={log:r=>r.date+"|"+r.time+"|"+r.item_id+"|"+r.action,checkins:r=>r.date,surprises:r=>r.surprise,settings:r=>r.key,people:r=>String(r.name||"").toLowerCase(),weekly:r=>r.week+"|"+r.item_id+"|"+r.choice,sorted:r=>r.item_id+"|"+r.category};
 const GLABEL={quests:"quest",todos:"to-do",challenges:"challenge",ideas:"idea",rooms:"room",surprises:"surprise",people:"person"};
@@ -1074,7 +1092,7 @@ function ghTables(B){
  T.rooms=core.rooms.map(r=>({id:r.id,name:r.n}));
  core.items.forEach(it=>{
   if(it.k==="q")T.quests.push({id:it.id,title:S(it.t),room:gRoomName(it.r,it.rx),times_per_week:S(Math.max(1,Math.min(7,it.w||1))),status:ST2C[it.st]||"open",minutes:it.min>0?S(it.min):it.min0?"0":"",from:it.by||"jiv",added:it.made||"",minutes_from:(it.min>0||it.min0)?(it.minBy||""):"",when:it.pl||"",slot_start:it.at||""});
-  else T.todos.push({id:it.id,title:S(it.t),room:gRoomName(it.r,it.rx),status:ST2C[it.st]||"open",done_on:it.st==="done"?(it.doneAt||""):"",minutes:it.min>0?S(it.min):it.min0?"0":"",wish:it.wish?"yes":"",from:it.by||"jiv",added:it.made||"",minutes_from:(it.min>0||it.min0)?(it.minBy||""):"",when:it.pl||"",slot_start:it.at||"",next_step:it.nx||"",notes:it.nt||"",energy:it.en||"",next_minutes:it.nxm>0?S(it.nxm):"",avoiding:it.av||"",friction:it.fr||"",slot_maybe:it.mb?"yes":"",priority:it.pr||""});
+  else T.todos.push({id:it.id,title:S(it.t),room:gRoomName(it.r,it.rx),status:ST2C[it.st]||"open",done_on:it.st==="done"?(it.doneAt||""):"",minutes:it.min>0?S(it.min):it.min0?"0":"",wish:it.wish?"yes":"",from:it.by||"jiv",added:it.made||"",minutes_from:(it.min>0||it.min0)?(it.minBy||""):"",when:it.pl||"",slot_start:it.at||"",next_step:it.nx||"",notes:it.nt||"",energy:it.en||"",next_minutes:it.nxm>0?S(it.nxm):"",avoiding:it.av||"",friction:it.fr||"",slot_maybe:it.mb?"yes":"",priority:it.pr||"",ai:it.ai||"",ai_brief:it.ab||""});
  });
  T.challenges=(core.challenges||[]).map(c=>({id:c.id,title:S(c.t),in_the_way:c.x||"",small_step:c.step||"",step_minutes:c.min>0?S(c.min):"",step_from:c.step?(c.stepBy||"jiv"):"",status:ST2C[c.st]||"open",added:c.made||"",remind:c.rm||"",impact:c.im||"",effort:c.ef||""}));
  {
@@ -1118,7 +1136,7 @@ function ghTables(B){
  if(core.hrs){if(core.hrs.wd!=null)put("planner_weekday_hours",core.hrs.wd);if(core.hrs.we!=null)put("planner_weekend_hours",core.hrs.we);}
  /* these three are kept row for row, as they are in the files */
  const keepRows=(n,list)=>{T[n]=(list||[]).map(r=>{const o={};GF[n].forEach(c=>{o[c]=r[c]==null?"":String(r[c]);});return o;});};
- keepRows("availability",core.busy);keepRows("categories",core.cats);keepRows("sorted",core.tags);keepRows("experiments",core.exps);
+ keepRows("availability",core.busy);keepRows("categories",core.cats);keepRows("sorted",core.tags);keepRows("experiments",core.exps);keepRows("outputs",core.outs);
  T.people=people().map(p=>({name:S(p.n),room:gRoomName(p.r,p.rx)}));
  T.weekly=(core.learn||[]).map(x=>{const it=item(x.i);return {week:x.w,item_id:x.i,item:x.n||(it?it.t:""),choice:P2C[x.p]||x.p};});
  return T;
@@ -1178,7 +1196,7 @@ function ghTidy(R){
  const seen=new Set();
  ["quests","todos"].forEach(n=>{(R[n]||[]).forEach(r=>{let id=gCleanId(r.id);if(!id||seen.has(id))id=(id||gNewId())+(seen.has(id)?"-"+Math.floor(Math.random()*1296).toString(36):"");seen.add(id);r.id=id;});});
  ["challenges","ideas","rooms"].forEach(n=>{const s=new Set();(R[n]||[]).forEach(r=>{let id=gCleanId(r.id);if(n==="rooms"&&!id)id=gCleanId(norm(r.name).replace(/ /g,"-"));if(!id||s.has(id))id=(n==="ideas"?"idea-":n==="challenges"?"c":"r")+gNewId();s.add(id);r.id=id;});});
- [["availability",""],["categories","cat-"],["experiments","exp-"]].forEach(x=>{const u=new Set();(R[x[0]]||[]).forEach(r=>{let id=gCleanId(r.id);if(!id||u.has(id))id=x[1]+gNewId()+(u.size?"-"+u.size:"");u.add(id);r.id=id;});});
+ [["availability",""],["categories","cat-"],["experiments","exp-"],["outputs","out-"]].forEach(x=>{const u=new Set();(R[x[0]]||[]).forEach(r=>{let id=gCleanId(r.id);if(!id||u.has(id))id=x[1]+gNewId()+(u.size?"-"+u.size:"");u.add(id);r.id=id;});});
  R.sorted=(R.sorted||[]).filter(r=>r.item_id&&r.category);
  R.rooms=(R.rooms||[]).filter(r=>r.name);
  ["quests","todos","challenges"].forEach(n=>{R[n]=(R[n]||[]).filter(r=>r.title);});
@@ -1210,7 +1228,7 @@ function ghApply(M){
   if(it.st==="done")it.doneAt=/^\d{4}-\d\d-\d\d$/.test(r.done_on)?r.done_on:(it.doneAt||today());else delete it.doneAt;
   if(/^(yes|y|true|1|x)$/i.test(r.wish||""))it.wish=true;else delete it.wish;
   place(it,r);
-  txt(it,"nx",r.next_step);txt(it,"nt",r.notes);txt(it,"en",r.energy);txt(it,"av",r.avoiding);txt(it,"fr",r.friction);txt(it,"pr",String(r.priority||"").trim().toLowerCase());
+  txt(it,"nx",r.next_step);txt(it,"nt",r.notes);txt(it,"en",r.energy);txt(it,"av",r.avoiding);txt(it,"fr",r.friction);txt(it,"pr",String(r.priority||"").trim().toLowerCase());txt(it,"ai",String(r.ai||"").trim());txt(it,"ab",String(r.ai_brief||"").trim());
   {const m=num(r.next_minutes);if(m)it.nxm=m;else delete it.nxm;}
   if(/^yes$/i.test(r.slot_maybe||""))it.mb=true;else delete it.mb;
   items.push(it);
@@ -1260,7 +1278,7 @@ function ghApply(M){
   core.goals=[];for(let i=1;i<=9;i++)core.goals.push(set["goal_"+i]||"");while(core.goals.length&&!core.goals[core.goals.length-1])core.goals.pop();
   core.good=set.good_looks_like||"";
   core.hrs={};[["wd","planner_weekday_hours"],["we","planner_weekend_hours"],["rest","planner_rest_percent"]].forEach(x=>{if(set[x[1]]!=null&&set[x[1]]!=="")core.hrs[x[0]]=set[x[1]];});}
- {const rows=n=>(M[n]||[]).map(r=>Object.assign({},r));core.busy=rows("availability");core.cats=rows("categories");core.tags=rows("sorted");core.exps=rows("experiments");}
+ {const rows=n=>(M[n]||[]).map(r=>Object.assign({},r));core.busy=rows("availability");core.cats=rows("categories");core.tags=rows("sorted");core.exps=rows("experiments");core.outs=rows("outputs");}
  core.people=(M.people||[]).filter(r=>r.name).map(r=>{const p={n:r.name};room(p,r.room);return p;});
  core.learn=(M.weekly||[]).map(r=>({w:r.week,i:r.item_id,p:C2P[String(r.choice||"").toLowerCase()]||r.choice,n:r.item}));
  core.updated=Date.now();core.dataAt=core.updated;coreDirty=false;logDirty={};
@@ -2222,7 +2240,7 @@ $("#openGuide").addEventListener("click",openGuide);
 
 /* tabs and shared clicks */
 let tab="paper";
-const VIEWS=["paper","time","sort","home","today","plan","park","fit","why","areas","ideas","data"],TABOF={time:"paper",sort:"paper",today:"paper",park:"paper",why:"paper",fit:"plan",ideas:"areas"};
+const VIEWS=["paper","time","sort","home","today","plan","park","fit","why","outs","areas","ideas","data"],TABOF={outs:"paper",time:"paper",sort:"paper",today:"paper",park:"paper",why:"paper",fit:"plan",ideas:"areas"};
 function show(t){
  if(VIEWS.indexOf(t)<0)t="paper";
  tab=t;
@@ -2241,7 +2259,7 @@ function renderAll(){
  reindex();
  const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);
  $("#wk").textContent="Week of "+d.getDate()+" "+MON[d.getMonth()];
- renderHome();drawToday();drawCk();renderIdeas();drawAll();drawPaper();drawDays();drawTime();drawSort();drawShelf();drawPark();drawFit();drawWhy();drawAreas();ghDrawNews();
+ renderHome();drawToday();drawCk();renderIdeas();drawAll();drawPaper();drawDays();drawTime();drawSort();drawShelf();drawPark();drawFit();drawWhy();drawAreas();drawOuts();ghDrawNews();
  if(!$("#stepS").hidden)drawStep();
  paintDrv();paintNotes();
  if(!$("#v-data").hidden)renderData();
@@ -2473,6 +2491,7 @@ const JI={
  pen:'<path d="M5 19l2-6 9-9 4 4-9 9z"/>',
  move:'<path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/>',
  tick:'<path d="M5 12l5 5 9-10"/>',
+ later:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>'
 };
 const ji=(k,sz)=>'<svg class="jico" viewBox="0 0 24 24" width="'+(sz||22)+'" height="'+(sz||22)+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(JI[k]||JI.dot)+'</svg>';
@@ -2749,8 +2768,12 @@ $("#pdBody").addEventListener("submit",e=>{
 });
 
 /* paper: everything open on one page. Ticks stay until the page is turned */
-let ppGroup="size",ppSay="",ppMove="";
-const BCATS=[{id:"people",name:"Phone or people?",choices:"Just me; Phone; Other people"},{id:"where",name:"Where?",choices:"Anywhere; At a desk; At home"},{id:"energy",name:"Energy?",choices:"Low; Fun; Focus",col:1}];
+let ppGroup="size",ppSay="",ppMove="",ppLater=false;
+/* handed to an AI: "research" waits for one, "ready" has an answer */
+const aiOf=it=>{const v=String(it.ai||"").toLowerCase();return v==="research"||v==="ready"?v:"";};
+const okLink=u=>/^https:\/\/[^\s"'<>]+$/.test(String(u||""));
+const outFor=id=>(core.outs||[]).filter(o=>o.item_id===id&&okLink(o.link)).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")))[0]||null;
+const BCATS=[{id:"people",name:"Phone or people?",choices:"Just me; Phone; Other people"},{id:"where",name:"Where?",choices:"Anywhere; At a desk; At home; Moving around"},{id:"energy",name:"Energy?",choices:"Low; Fun; Focus",col:1}];
 const catRows=()=>((core&&core.cats)||[]).filter(c=>c.id&&c.name&&!/^dropped$/i.test(String(c.status||"").trim()));
 const cats=()=>{const R=catRows(),out=BCATS.map(b=>{const r=b.col?null:R.find(x=>x.id===b.id);return r?{id:b.id,name:r.name,choices:r.choices}:b;});R.forEach(r=>{if(!BCATS.some(b=>b.id===r.id))out.push(r);});return out;};
 const choicesOf=c=>String((c&&c.choices)||"").split(";").map(s=>s.trim()).filter(Boolean);
@@ -2786,11 +2809,13 @@ function drawPaper(){
   const on=it.st==="done",nx=on?"":(it.nx||""),m=m2(it),tg=cat?sureTag(it.id,cat.id):null,open=cat&&!on&&(!tg||ppMove===it.id);
   return '<div class="jp-l'+(on?" on":"")+(it.pr==="low"&&!on?" lo":"")+'"><button type="button" class="jp-t" data-tick="'+esc(it.id)+'" aria-pressed="'+on+'"><u></u><span><b>'+esc(shown(it))+'</b>'+(it.pr==="high"&&!on?' <i class="jp-hi" role="img" aria-label="important"></i>':"")+(nx?'<small>&rarr; '+esc(nx)+'</small>':"")+'</span></button>'
    +(cat&&tg&&!on?'<button type="button" class="jp-mv" data-mv="'+esc(it.id)+'" aria-label="Sort '+esc(it.t)+' again">'+ji("move",16)+'</button>':"")
+   +(on?"":'<button type="button" class="jp-lt" data-later="'+esc(it.id)+'" aria-pressed="'+(it.pr==="low")+'" aria-label="'+(it.pr==="low"?"Bring "+esc(it.t)+" back from later":"Move "+esc(it.t)+" to later")+'">'+ji("later",17)+'</button>')
    +'<button type="button" class="jp-b'+(isGuess(it)?" g":"")+'" data-step="'+esc(it.id)+'" aria-label="'+esc(it.t)+', '+fmtMin(m)+(isGuess(it)?", a guess":"")+'. Open its note"><i style="width:'+Math.round(8+Math.min(m,240)/240*52)+'px;background:'+rcol(it.r)+'"></i></button></div>'
-   +(open?'<div class="jp-ch">'+choicesOf(cat).map(c=>'<button type="button" data-setc="'+esc(it.id)+'" data-c="'+esc(c)+'">'+esc(c)+'</button>').join("")+'</div>':"");
+   +(open?'<div class="jp-ch">'+choicesOf(cat).map(c=>'<button type="button" data-setc="'+esc(it.id)+'" data-c="'+esc(c)+'">'+esc(c)+'</button>').join("")+'</div>':"")
+   +(!on&&aiOf(it)?(()=>{const o=aiOf(it)==="ready"?outFor(it.id):null;return '<div class="jp-ai">'+(o?'<a href="'+esc(o.link)+'" target="_blank" rel="noopener">See what '+esc(o.from||"it")+' found</a>':aiOf(it)==="ready"?"An answer is in its note.":it.ab?"Asked: "+esc(it.ab):"Open its note and say what to find out.")+'</div>';})():"");
  };
  const proj=c=>'<div class="jp-l'+(c.st==="done"?" on":"")+'"><button type="button" class="jp-t" data-ptick="'+esc(c.id)+'" aria-pressed="'+(c.st==="done")+'"><u></u><span><b>'+esc(c.t)+'</b>'+(c.step&&c.stepBy==="jiv"&&c.st!=="done"?'<small>&rarr; '+esc(c.step)+'</small>':"")+'</span></button>'+(c.st==="done"?"":'<button type="button" class="jp-rm" data-rm="'+esc(c.id)+'" aria-pressed="false" aria-label="Show '+esc(c.t)+' every day, as a reminder">'+ji("sun",17)+'</button>')+'</div>';
- let secs=[];
+ let secs=[],later=[];
  if(cat){
   const cs=choicesOf(cat),un=td.filter(it=>!sureTag(it.id,cat.id));
   secs=(un.length?[["Not sorted yet",un.sort(big).map(line)]]:[]).concat(cs.map(c=>[c,td.filter(it=>{const t=sureTag(it.id,cat.id);return t&&t.choice===c;}).sort(big).map(line)]));
@@ -2800,20 +2825,25 @@ function drawPaper(){
   const no=td.filter(it=>!roomOf(it.r));if(no.length)secs.push(["No room",no.sort(big).map(line)]);
  }else{
   const wk=!!roomOf("work"),isW=it=>wk&&it.r==="work";
-  const isF=it=>it.en==="fun"&&!isW(it);
-  secs=[["Big ones",td.filter(it=>!isW(it)&&!isF(it)&&m2(it)>=60).sort(big).map(line)],["Small ones",td.filter(it=>!isW(it)&&!isF(it)&&m2(it)<60).sort(big).map(line)],["Fun ones",td.filter(isF).sort(big).map(line)]];
-  if(wk)secs.push(["Work",td.filter(isW).sort(big).map(line)]);
+  /* one place per line: later, then with an AI, then work, fun, moving around, and the rest by size */
+  const mv=it=>{const t=sureTag(it.id,"where");return !!t&&/^moving around$/i.test(t.choice);};
+  const kind=it=>it.pr==="low"?"later":aiOf(it)?"ai":isW(it)?"work":it.en==="fun"?"fun":mv(it)?"move":m2(it)>=60?"big":"small";
+  const of=k=>td.filter(it=>kind(it)===k).sort(big).map(line);
+  secs=[["Big ones",of("big")],["Small ones",of("small")],["Fun ones",of("fun")],["Moving around",of("move")]];
+  if(wk)secs.push(["Work",of("work")]);
+  secs.push(["Let AI research",of("ai")]);
+  later=of("later");
  }
  secs=secs.filter(s=>s[1].length);
  const tot=secs.reduce((a,s)=>a+s[1].length+1.5,0);let acc=0;const L=[],R=[];
  secs.forEach(s=>{(acc<tot/2?L:R).push(s);acc+=s[1].length+1.5;});
  const sec=s=>'<section><h4>'+esc(s[0])+'</h4>'+s[1].join("")+'</section>';
- const d=new Date(),ticks=td.filter(it=>it.st==="done").length+ch.filter(c=>c.st==="done").length,nPk=parked().length;
+ const d=new Date(),ticks=td.filter(it=>it.st==="done").length+ch.filter(c=>c.st==="done").length,nPk=parked().length,nOut=(core.outs||[]).filter(o=>okLink(o.link)).length;
  box.innerHTML='<div class="jrow"><button type="button" class="btn pri jwide" data-door="plan">Plan my days</button><button type="button" class="btn pri jwide" data-door="time">I have time</button></div>'
   +'<div class="jrow jgrp" role="group" aria-label="Group the page by"><span class="jlab">Group by</span><button type="button" class="chip" data-grp="size" aria-pressed="'+(ppGroup==="size")+'">Size</button><button type="button" class="chip" data-grp="room" aria-pressed="'+(ppGroup==="room")+'">Room</button>'+C.map(c=>'<button type="button" class="chip" data-grp="'+esc(c.id)+'" aria-pressed="'+(ppGroup===c.id)+'">'+esc(c.name)+'</button>').join("")+'<button type="button" class="lnk" data-door="sort">Sorting mode</button></div>'
-  +'<div class="jp"><h3>'+DOW3[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]+'</h3>'+(ev.length||evQ.length?'<div class="jp-ev"><small>Every day</small>'+ev.map(c=>'<span><b>'+esc(c.t)+'</b><button type="button" class="jp-rm" data-rm="'+esc(c.id)+'" aria-pressed="true" aria-label="Stop showing '+esc(c.t)+' every day">'+ji("sun",17)+'</button></span>').join("")+evQ.map(it=>{const dn=lastToday(it.id)==="done";return '<button type="button" class="jp-eq'+(dn?" on":"")+'" data-qtick="'+esc(it.id)+'" aria-pressed="'+dn+'" aria-label="'+esc(it.t)+(dn?". Done today. Tap to undo":". Tap when you did it today")+'"><u></u><b>'+esc(shown(it))+'</b></button>';}).join("")+'</div>':"")+(secs.length?'<div class="jp-cols"><div>'+L.map(sec).join("")+'</div><div>'+R.map(sec).join("")+'</div></div>':'<p class="jp-t" style="cursor:default;padding-bottom:32px">Nothing open. Tap the red plus to add one.</p>')+'</div>'
+  +'<div class="jp"><h3>'+DOW3[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]+'</h3>'+(ev.length||evQ.length?'<div class="jp-ev"><small>Every day</small>'+ev.map(c=>'<span><b>'+esc(c.t)+'</b><button type="button" class="jp-rm" data-rm="'+esc(c.id)+'" aria-pressed="true" aria-label="Stop showing '+esc(c.t)+' every day">'+ji("sun",17)+'</button></span>').join("")+evQ.map(it=>{const dn=lastToday(it.id)==="done";return '<button type="button" class="jp-eq'+(dn?" on":"")+'" data-qtick="'+esc(it.id)+'" aria-pressed="'+dn+'" aria-label="'+esc(it.t)+(dn?". Done today. Tap to undo":". Tap when you did it today")+'"><u></u><b>'+esc(shown(it))+'</b></button>';}).join("")+'</div>':"")+(secs.length||later.length?'<div class="jp-cols"><div>'+L.map(sec).join("")+'</div><div>'+R.map(sec).join("")+'</div></div>'+(later.length?'<div class="jp-later"><button type="button" class="jp-lh" data-ltog="1" aria-expanded="'+ppLater+'">Later <em>'+later.length+'</em><span>'+(ppLater?"hide":"show")+'</span></button>'+(ppLater?later.join(""):"")+'</div>':""):'<p class="jp-t" style="cursor:default;padding-bottom:32px">Nothing open. Tap the red plus to add one.</p>')+'</div>'
   +'<div class="jrow"><p class="jsay" role="status" style="flex:1 1 200px">'+esc(ppSay||(cat&&secs.length&&secs[0][0]==="Not sorted yet"?"Tap a word under a line to sort it.":"Tap a line to tick it. The bar is its size."))+'</p>'+(ticks?'<button type="button" class="btn" data-fresh="1">Fresh page</button>':"")+'</div>'
-  +'<div class="jft3"><button type="button" data-door="park">Parked<small>'+(nPk?nPk+(nPk===1?" thing":" things"):"nothing yet")+'</small></button><button type="button" data-door="fit">Does it fit?<small>time against plans</small></button><button type="button" data-door="why">Why I do this<small>my goal</small></button></div>';
+  +'<div class="jft3"><button type="button" data-door="park">Parked<small>'+(nPk?nPk+(nPk===1?" thing":" things"):"nothing yet")+'</small></button><button type="button" data-door="fit">Does it fit?<small>time against plans</small></button><button type="button" data-door="why">Why I do this<small>my goal</small></button><button type="button" data-door="outs">From my AIs<small>'+(nOut?nOut+(nOut===1?" page":" pages"):"nothing yet")+'</small></button></div>';
 }
 $("#ppBody").addEventListener("click",e=>{
  if(!core)return;
@@ -2825,6 +2855,9 @@ $("#ppBody").addEventListener("click",e=>{
  if((m=q("[data-step]"))){openStep(m.dataset.step);return;}
  if((m=q("[data-tick]"))){ppSay="";popId=m.dataset.tick;tapItem(m.dataset.tick);return;}
  if((m=q("[data-qtick]"))){ppSay="";popId=m.dataset.qtick;tapItem(m.dataset.qtick);return;}
+ if(q("[data-ltog]")){ppLater=!ppLater;drawPaper();return;}
+ if((m=q("[data-later]"))){const it=item(m.dataset.later);if(it){if(it.pr==="low"){delete it.pr;ppSay=shown(it)+" is back.";}else{it.pr="low";ppSay=shown(it)+" moved to later.";}touchCore();persist();renderAll();}return;}
+ if(q(".jp-ai a"))return;
  if((m=q("[data-rm]"))){const c=(core.challenges||[]).find(x=>x.id===m.dataset.rm);if(c){if(c.rm==="daily"){delete c.rm;ppSay=c.t+" is a project again.";}else{c.rm="daily";ppSay=c.t+" now shows every day, as a reminder.";}touchCore();persist();renderAll();}return;}
  if((m=q("[data-ptick]"))){const c=(core.challenges||[]).find(x=>x.id===m.dataset.ptick);if(c){if(c.st==="done"){delete c.st;delete c.dt;}else{c.st="done";c.dt=Date.now();}ppSay="";touchCore();persist();renderAll();}return;}
  if(q("[data-fresh]")){const n=$$("#ppBody .jp-l.on").length;core.fresh=Date.now();ppSay="Fresh page. "+n+(n===1?" finished thing":" finished things")+" left it.";touchCore();persist();renderAll();}
@@ -2990,6 +3023,22 @@ $("#arBody").addEventListener("submit",e=>{
  touchCore();persist();renderAll();
 });
 
+/* from my AIs: pages that any assistant made for him. Each one is a row in outputs.csv with a link. The game only lists them */
+function drawOuts(){
+ const box=$("#ouBody");if(!box)return;
+ if(!core){box.innerHTML="";return;}
+ const O=(core.outs||[]).filter(o=>!/^dropped$/i.test(o.status||"")).slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+ const wait=openTodos().filter(it=>aiOf(it)==="research");
+ box.innerHTML='<div class="jar">'+(O.length?O.map((o,k)=>{const it=o.item_id?item(o.item_id):null;return '<article class="jqc jxc" style="--c:'+ARC[k%ARC.length]+'"><div class="jqc-h"><h3>'+esc(o.title||"A page")+'</h3><em>'+esc(o.from||"")+(o.date?" · "+esc(nice(String(o.date).slice(0,10))||o.date):"")+'</em></div>'+(o.summary?'<p class="jqc-x">'+esc(o.summary)+'</p>':"")+(it?'<p class="jqc-x">For: '+esc(shown(it))+'</p>':"")+'<div class="jrow">'+(okLink(o.link)?'<a class="btn pri" href="'+esc(o.link)+'" target="_blank" rel="noopener">Open</a>':'<span class="small">No link that can be opened.</span>')+'</div></article>';}).join(""):'<p class="small">Nothing yet. When an AI finishes a research for you, its page shows up here.</p>')
+  +(wait.length?'<h4 class="jar-h">Waiting for an AI</h4>'+wait.map(it=>'<article class="jqc done"><div class="jqc-h"><h3>'+esc(shown(it))+'</h3></div>'+(it.ab?'<p class="jqc-x">'+esc(it.ab)+'</p>':"")+'</article>').join(""):"")
+  +'</div><div class="jrow"><p class="jsay" role="status" style="flex:1 1 200px"></p><button type="button" class="btn" data-door="paper">Back to the paper</button></div>';
+}
+$("#ouBody").addEventListener("click",e=>{const m=e.target.closest("[data-door]");if(m)show(m.dataset.door);});
+$("#stepS").addEventListener("submit",e=>{
+ if(e.target.id!=="saF")return;e.preventDefault();const it=stId?item(stId):null;if(!it)return;
+ const v=String($("#saT").value||"").trim().slice(0,300);if((it.ab||"")!==v){if(v)it.ab=v;else delete it.ab;stSay=v?"Kept. Any AI that reads your lists can pick it up.":"";touchCore();persist();}renderAll();
+});
+
 /* why: his goal with all this, in his own words. The words live in the settings, never in this page */
 let whEdit=false,whSay="";
 const goalsNow=()=>(core&&Array.isArray(core.goals)?core.goals:[]).map(g=>String(g||"").trim()).filter(Boolean);
@@ -3150,7 +3199,9 @@ function drawStep(){
   +STQ.filter(x=>it[x[0]]).map(x=>'<p class="jbn-a"><small>'+esc(x[1])+'</small>'+esc(it[x[0]])+'</p>').join("")+'</div>';
  if(it.nx&&!stEdit)h+='<div class="jrow"><span class="small">The next step takes</span>'+STZ.map(m=>'<button type="button" class="chip" data-ssz="'+m+'" aria-pressed="'+(sz===m)+'">'+fmtMin(m)+'</button>').join("")+'</div>';
  h+='<div class="jrow">'+STQ.map(x=>'<button type="button" class="chip" data-sq="'+x[0]+'" aria-pressed="'+(stOpen===x[0])+'">'+x[1]+'</button>').join("")+'</div>';
- h+='<div class="jrow"><button type="button" class="chip" data-spr="high" aria-pressed="'+(it.pr==="high")+'">Important</button><button type="button" class="chip" data-spr="low" aria-pressed="'+(it.pr==="low")+'">Can wait</button><button type="button" class="chip" data-sfun="1" aria-pressed="'+(it.en==="fun")+'">Fun</button></div>';
+ const mvT=sureTag(it.id,"where"),mvS=!!mvT&&/^moving around$/i.test(mvT.choice);
+ h+='<div class="jrow"><button type="button" class="chip" data-spr="high" aria-pressed="'+(it.pr==="high")+'">Important</button><button type="button" class="chip" data-spr="low" aria-pressed="'+(it.pr==="low")+'">Later</button><button type="button" class="chip" data-sfun="1" aria-pressed="'+(it.en==="fun")+'">Fun</button><button type="button" class="chip" data-smv="1" aria-pressed="'+mvS+'">Moving around</button><button type="button" class="chip" data-sai="1" aria-pressed="'+(!!aiOf(it))+'">Let AI research</button></div>';
+ if(aiOf(it)){const o=outFor(it.id);h+='<form class="jadd" id="saF"><input type="text" id="saT" maxlength="300" value="'+esc(it.ab||"")+'" placeholder="What should it find out? In your words." aria-label="What the AI should find out" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn">Keep</button></form>'+(o?'<p class="jnx"><a href="'+esc(o.link)+'" target="_blank" rel="noopener">See what '+esc(o.from||"it")+' found</a>'+(o.summary?": "+esc(o.summary):"")+'</p>':"");}
  if(stOpen){const x=STQ.find(y=>y[0]===stOpen);h+='<form class="jadd" id="sqF"><input type="text" id="sqT" maxlength="1000" value="'+esc(it[stOpen]||"")+'" placeholder="'+x[1]+' Say or type." aria-label="'+x[1]+'" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn pri">Keep</button></form>';}
  h+='<p class="note" role="status">'+esc(stSay||(sz?"On the wall this is now a "+fmtMin(sz)+" note. Your number.":it.nx?"":"Whole thing: "+fmtMin(mins(it))+(isGuess(it)?", a guess.":".")))+'</p>'
   +'<div class="sh-b">'+(it.nx&&!stEdit?'<button type="button" class="btn pri" data-sdone="1">Step done &#10003;</button>':"")+'<button type="button" class="btn" data-sall="1">Whole thing done</button><button type="button" class="btn" data-spark="1">'+(isSome(it)?"Bring back":"Park")+'</button><button type="button" class="btn" data-ed="'+esc(it.id)+'">Edit</button><button type="button" class="btn" data-sclose="1">Close</button></div>';
@@ -3167,7 +3218,9 @@ $("#stepS").addEventListener("click",e=>{
  if((m=q("[data-ssz]"))){if(it.nx){const v=+m.dataset.ssz;if(it.nxm===v)delete it.nxm;else it.nxm=v;stSay="";touchCore();persist();renderAll();}return;}
  if(q("[data-sdone]")){if(it.nx){it.nt=it.nx;delete it.nx;delete it.nxm;stEdit=true;stSay="Step done. What is next?";touchCore();persist();renderAll();const i=$("#stT");if(i)i.focus();}return;}
  if(q("[data-sall]")){const id=it.id;closeStep();popId=id;act(id,"done");renderAll();return;}
- if((m=q("[data-spr]"))){if(it.pr===m.dataset.spr)delete it.pr;else it.pr=m.dataset.spr;stSay=it.pr==="high"?"Marked as important.":it.pr==="low"?"It can wait.":"";touchCore();persist();renderAll();return;}
+ if((m=q("[data-spr]"))){if(it.pr===m.dataset.spr)delete it.pr;else it.pr=m.dataset.spr;stSay=it.pr==="high"?"Marked as important.":it.pr==="low"?"Moved to later.":"";touchCore();persist();renderAll();return;}
+ if(q("[data-smv]")){const t=sureTag(it.id,"where"),on=!!t&&/^moving around$/i.test(t.choice);setTag(it.id,"where",on?"Anywhere":"Moving around");stSay=on?"":"Something to do on your feet.";touchCore();persist();renderAll();return;}
+ if(q("[data-sai]")){if(aiOf(it)){delete it.ai;stSay="";}else{it.ai="research";stSay="Marked for an AI. Say what it should find out.";}touchCore();persist();renderAll();const i=$("#saT");if(i)i.focus();return;}
  if(q("[data-sfun]")){if(it.en==="fun")delete it.en;else it.en="fun";stSay=it.en==="fun"?"A fun one.":"";touchCore();persist();renderAll();return;}
  if(q("[data-spark]")){const nm=shown(it);if(isSome(it)){unpark(it);ppSay=nm+" is back on your paper.";}else{it.pl="someday";delete it.at;delete it.mb;touchCore();persist();ppSay=nm+" is parked. Find it under Parked.";}closeStep();renderAll();}
 });
@@ -3352,7 +3405,7 @@ $("#copyHow").addEventListener("click",async()=>{
  catch(e){ta.hidden=false;ta.value=t;ta.focus();ta.select();say("Copying is blocked here. Select the text below.");}
 });
 
-const HASH={"#house":"home","#home":"home","#plan":"plan","#ideas":"ideas","#all":"ideas","#data":"data","#today":"today","#time":"time","#sort":"sort","#paper":"paper","#parked":"park","#fit":"fit","#why":"why","#quests":"areas"};
+const HASH={"#house":"home","#home":"home","#plan":"plan","#ideas":"ideas","#all":"ideas","#data":"data","#today":"today","#time":"time","#sort":"sort","#paper":"paper","#parked":"park","#fit":"fit","#why":"why","#quests":"areas","#ai":"outs"};
 show(HASH[location.hash]||"paper");
 window.addEventListener("hashchange",()=>{const t=HASH[location.hash];if(t&&t!==tab)show(t);});
 let seen="";try{seen=localStorage.getItem(LS+"-guide12")||"";}catch(e){}
